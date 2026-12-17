@@ -44,6 +44,7 @@ main{padding:26px 26px 60px;max-width:1300px;margin:auto}
   <input id="lemail" type="email" placeholder="Email" title="אימייל" autocomplete="username" required dir="ltr">
   <input id="lpass" type="password" placeholder="Password" title="סיסמה" autocomplete="current-password" required dir="ltr">
   <button id="lbtn" title="כניסה">Sign in</button>
+  <button type="button" id="forgot" class="lnk" title="שכחתי סיסמה">Forgot password?</button>
   <button type="button" id="gout" title="יציאה" hidden>Sign out</button>
 </form>
 </div>
@@ -55,6 +56,7 @@ main{padding:26px 26px 60px;max-width:1300px;margin:auto}
 .gate-card input{padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--bg)}
 .gate-card button{padding:10px;border-radius:9px;border:0;background:var(--acc);color:#fff;cursor:pointer}
 .gate-card [hidden]{display:none}
+.gate-card button.lnk{background:none;color:var(--acc);padding:2px;font-size:12.5px}
 </style>
 <div id="app" hidden>
 <aside id="side">
@@ -253,9 +255,9 @@ function dash(){
 }
 function usersPage(){
   const r=(n,d)=>'<div class="li" style="cursor:default"><b>'+L(n)+'</b><span>'+L(d)+'</span></div>';
-  const steps=lang==='en'?['In Supabase: Authentication → Users → Add user → Create new user.','Type their email and a temporary password, keep “Auto Confirm User” checked.','Come back here. They appear below as “Waiting for approval”.','Choose their level and send them the site link.']:['ב-Supabase: Authentication ← Users ← Add user ← Create new user.','כתוב את המייל שלו וסיסמה זמנית, והשאר את Auto Confirm User מסומן.','חזור לכאן. הוא יופיע למטה בתור ״ממתין לאישור״.','בחר לו רמה ושלח לו את הלינק של האתר.'];
+  const steps=lang==='en'?['Click “Invite user”.','Type their email and choose their level.','They get an email with a link, choose a password and are in.']:['לחץ על Invite user.','כתוב את המייל שלו ובחר לו רמה.','הוא מקבל מייל עם לינק, בוחר סיסמה ונכנס.'];
   const RL=[['pending',lang==='en'?'Waiting for approval / blocked':'ממתין לאישור / חסום'],['viewer',tx('Viewer')],['editor',tx('Editor')],['admin',tx('System Admin')]];
-  return'<div class="ph"><div><h1>'+L('Users')+'</h1></div></div><div class="grid2"><div class="card"><h3>'+L('How to add a user')+'</h3><div class="steps">'+steps.map((s,i)=>'<div><i>'+(i+1)+'</i><span>'+esc(s)+'</span></div>').join('')+'</div></div><div class="card"><h3>'+L('Who can do what')+'</h3>'+r('System Admin','Everything: data, settings, team list, sharing')+r('Editor','Creates, edits and deletes records')+r('Viewer','Looks only, cannot change anything')+'</div></div><div class="card"><h3>'+L('Team list')+'</h3><div class="tw"><table class="t"><thead><tr><th>'+L('Name')+'</th><th>'+L('Email')+'</th><th>'+L('Role')+'</th></tr></thead><tbody>'+team.map(p=>{const self=p.id===me.id,ed=isAdmin&&!self;return'<tr><td>'+(isAdmin?'<input data-pname="'+esc(p.id)+'" value="'+esc(p.name||'')+'">':esc(p.name||'-'))+(self?' ('+L('You')+')':'')+'</td><td>'+esc(p.email||'-')+'</td><td><select data-prole="'+esc(p.id)+'"'+(ed?'':' disabled')+'>'+RL.map(([v,l])=>'<option value="'+v+'"'+(v===p.role?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></td></tr>'}).join('')+'</tbody></table></div></div>';
+  return'<div class="ph"><div><h1>'+L('Users')+'</h1></div></div><div class="grid2"><div class="card"><h3>'+L('How to add a user')+'</h3><div class="steps">'+steps.map((s,i)=>'<div><i>'+(i+1)+'</i><span>'+esc(s)+'</span></div>').join('')+'</div></div><div class="card"><h3>'+L('Who can do what')+'</h3>'+r('System Admin','Everything: data, settings, team list, sharing')+r('Editor','Creates, edits and deletes records')+r('Viewer','Looks only, cannot change anything')+'</div></div><div class="card"><div class="ph" style="margin-bottom:6px"><h3>'+L('Team list')+'</h3>'+(isAdmin?'<button class="btn p" id="invite" title="הזמנת משתמש">Invite user</button>':'')+'</div><div class="tw"><table class="t"><thead><tr><th>'+L('Name')+'</th><th>'+L('Email')+'</th><th>'+L('Role')+'</th></tr></thead><tbody>'+team.map(p=>{const self=p.id===me.id,ed=isAdmin&&!self;return'<tr><td>'+(isAdmin?'<input data-pname="'+esc(p.id)+'" value="'+esc(p.name||'')+'">':esc(p.name||'-'))+(self?' ('+L('You')+')':'')+'</td><td>'+esc(p.email||'-')+'</td><td><select data-prole="'+esc(p.id)+'"'+(ed?'':' disabled')+'>'+RL.map(([v,l])=>'<option value="'+v+'"'+(v===p.role?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></td></tr>'}).join('')+'</tbody></table></div></div>';
 }
 const SETF=[f('nameEn','Company Name (EN)'),f('nameCn','Company Name (CN)'),f('addressEn','Address (EN)','area'),f('addressCn','Address (CN)','area'),f('phone','Phone'),f('email','Email'),f('taxId','Tax ID'),f('bank','Bank Details','area')];
 function settingsPage(){
@@ -379,6 +381,9 @@ document.addEventListener('change',e=>{if(e.target.id==='fs'){fs=e.target.value;
   if(e.target.id==='restore'&&e.target.files[0]){const file=e.target.files[0];e.target.value='';confirmBox(M('Restore records from '+file.name+'? Records with the same code will be replaced.','לשחזר רשומות מהקובץ '+file.name+'? רשומות עם אותו קוד יוחלפו.'),'Restore from backup',async()=>{try{const D=JSON.parse(await file.text());await wipe();await putAll(D);toast(M('Restored','שוחזר'))}catch(x){fail(x)}})}});
 try{const t=localStorage.getItem('erp-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 
+const linkType=new URLSearchParams(location.hash.slice(1)).get('type'),linkErr=new URLSearchParams(location.hash.slice(1)).get('error_description');
+let setpw=linkType==='invite'||linkType==='recovery';
+const SITE=location.origin+location.pathname;
 const sb=supabase.createClient('https://qtfjmexvnkxnxjgpjqbv.supabase.co','sb_publishable_-IzzaFbWapXICYBpmhMbKQ_wCVwgnHd');
 let loadT,loading=0;
 async function loadAll(){
@@ -397,10 +402,28 @@ db={doc:path=>{const[collection,id]=path.split('/');return{
   async set(v){const{error}=await sb.from('records').upsert({collection,id,data:v,updated_at:new Date().toISOString()});if(error)throw error;soon()},
   async delete(){const{data:d,error}=await sb.from('records').delete().match({collection,id}).select('id');if(error)throw error;if(!d.length)throw new Error('not allowed');soon()}}}};
 dl=true;ai=null;
-function gate(msg,form){$('#app').hidden=true;$('#gate').hidden=false;$('#gmsg').textContent=msg;['#lemail','#lpass','#lbtn'].forEach(x=>$(x).hidden=!form);$('#gout').hidden=form}
+function gate(msg,form){$('#app').hidden=true;$('#gate').hidden=false;$('#gmsg').textContent=msg;
+  const pw=form==='setpw';
+  $('#lemail').hidden=$('#forgot').hidden=!form||pw;$('#lemail').required=!pw;
+  ['#lpass','#lbtn'].forEach(x=>$(x).hidden=!form);$('#gout').hidden=!!form;
+  $('#lpass').placeholder=pw?'New password (at least 8 characters)':'Password';$('#lpass').minLength=pw?8:0;$('#lpass').autocomplete=pw?'new-password':'current-password';
+  $('#lbtn').textContent=pw?'Save password and enter':'Sign in'}
+$('#forgot').onclick=async()=>{const email=$('#lemail').value.trim();if(!email){$('#gmsg').textContent='Type your email first, then click “Forgot password?”';return}
+  $('#gmsg').textContent='Sending…';
+  const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:SITE});
+  $('#gmsg').textContent=error?'Could not send the email. Try again in a minute.':'If this email has an account, a reset link is on its way.'};
+document.addEventListener('click',e=>{if(!e.target.closest('#invite'))return;
+  dialog('Invite user','<div class="f"><label class="w">'+L('Email')+'<input id="i_email" type="email" dir="ltr"></label><label class="w">'+L('Role')+'<select id="i_role">'+[['viewer','Viewer'],['editor','Editor'],['admin','System Admin']].map(([v,l])=>'<option value="'+v+'">'+esc(tx(l))+'</option>').join('')+'</select></label></div>',
+  [['Cancel','',close_],['Send','p',async()=>{const email=$('#i_email').value.trim(),role=$('#i_role').value;
+    if(!/^\S+@\S+\.\S+$/.test(email)){toast(M('Type a valid email','כתוב מייל תקין'));return}
+    toast(M('Sending…','שולח…'));
+    const{data:d,error}=await sb.functions.invoke('invite-user',{body:{email,role,redirectTo:SITE}});
+    if(error){let m='';try{m=(await error.context.json()).error}catch(x){}console.error(error,m);toast(M('The invitation was not sent. ','ההזמנה לא נשלחה. ')+(m||''));return}
+    close_();toast(M('Invitation sent','ההזמנה נשלחה'));soon()}]],true)});
 async function enter(){
   const{data:{session}}=await sb.auth.getSession();
-  if(!session){me=null;gate('Sign in',true);return}
+  if(!session){me=null;gate(linkErr?'This link has expired or was already used. Ask for a new one, or click “Forgot password?”':'Sign in',true);return}
+  if(setpw){gate('Choose your password',  'setpw');return}
   const{data:p,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
   if(error){gate('Cannot reach the database. Refresh the page and try again.',false);console.error(error);return}
   if(!p||p.role==='pending'){gate('Your account is waiting for admin approval.',false);return}
@@ -408,6 +431,9 @@ async function enter(){
   $('#gate').hidden=true;$('#app').hidden=false;render();loadAll();
 }
 $('#login').onsubmit=async e=>{e.preventDefault();$('#gmsg').textContent='Signing in…';
+  if(setpw){const{error}=await sb.auth.updateUser({password:$('#lpass').value});
+    if(error){$('#gmsg').textContent=error.message;return}
+    setpw=false;history.replaceState(null,'',SITE);$('#lpass').value='';enter();return}
   const{error}=await sb.auth.signInWithPassword({email:$('#lemail').value.trim(),password:$('#lpass').value});
   if(error){$('#gmsg').textContent=error.status===400?'Wrong email or password':'Could not connect. Check your internet or VPN and try again';return}
   $('#lpass').value='';enter()};
