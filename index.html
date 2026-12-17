@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yiwu Yier Trading ERP</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--text:#14233b;--mut:#7a889e;--line:#e6ebf2;--side:#101d35;--sidetx:#c3cee0;--acc:#2f63e0;--accs:#e8effd;--red:#d9484f;--green:#159a63;--amber:#c98207}
+:root[data-theme=dark]{--bg:#0b1220;--card:#131d30;--text:#e4eaf4;--mut:#8d9bb3;--line:#24314a;--side:#080e1b;--accs:#1a2c55}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1220;--card:#131d30;--text:#e4eaf4;--mut:#8d9bb3;--line:#24314a;--side:#080e1b;--accs:#1a2c55}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,"Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:flex;min-height:100vh}
+aside{width:232px;flex:none;background:var(--side);color:var(--sidetx);padding:16px 10px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 14px}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#3a8ae8,#2f63e0);color:#fff;display:grid;place-items:center;font-weight:700}
+.brand b{color:#fff;display:block}.brand small{font-size:11px;opacity:.75}
+.co{background:#fff;color:#14233b;border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:12px}
+nav h4{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;opacity:.55;margin:18px 10px 6px}
+nav a{display:block;padding:8px 10px;border-radius:8px;color:inherit;text-decoration:none;cursor:pointer}
+nav a:hover{background:#ffffff10}nav a.on{background:#2f63e033;color:#fff;box-shadow:inset 0 0 0 1px #2f63e055}
+.wrap{flex:1;min-width:0}
+header{display:flex;gap:10px;align-items:center;padding:10px 22px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header .sp{flex:1}
+.seg{display:flex;background:var(--bg);border-radius:9px;padding:3px}
+.seg button{border:0;background:none;padding:6px 11px;border-radius:7px;cursor:pointer;font-size:12.5px}
+.seg button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 3px #0001}
+.role{background:var(--accs);color:var(--acc);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600}
+main{padding:26px 26px 60px;max-width:1300px;margin:auto}
+#burger{display:none}
+@media(max-width:820px){aside{position:fixed;z-index:20;transform:translateX(-110%);transition:transform .2s}[dir=rtl] aside{transform:translateX(110%)}aside.open{transform:none!important}#burger{display:inline-block}main{padding:16px 12px}header{padding:8px 10px}}
+</style>
+<div id="gate" hidden>
+<form id="login" class="gate-card">
+  <div class="logo">YY</div><h2>Yiwu Yier Trading ERP</h2>
+  <p id="gmsg">כניסה למערכת</p>
+  <input id="lemail" type="email" placeholder="אימייל" autocomplete="username" required dir="ltr">
+  <input id="lpass" type="password" placeholder="סיסמה" autocomplete="current-password" required dir="ltr">
+  <button id="lbtn">כניסה</button>
+  <button type="button" id="gout" hidden>יציאה</button>
+</form>
+</div>
+<style>
+#gate{position:fixed;inset:0;display:grid;place-items:center;background:var(--side);padding:16px}
+#gate[hidden],#app[hidden]{display:none}
+.gate-card{background:var(--card);border-radius:16px;padding:28px;width:340px;max-width:100%;display:flex;flex-direction:column;gap:12px;text-align:center;direction:rtl}
+.gate-card .logo{margin:auto}.gate-card h2{margin:0;font-size:18px}.gate-card p{margin:0;color:var(--mut)}
+.gate-card input{padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--bg)}
+.gate-card button{padding:10px;border-radius:9px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.gate-card [hidden]{display:none}
+</style>
+<div id="app" hidden>
+<aside id="side">
+  <div class="brand"><div class="logo">YY</div><div><b>Yier ERP</b><small>General Trading Management</small></div></div>
+  <div class="co" id="coName">Yiwu Yier Trading Co.,Ltd</div>
+  <nav id="nav"></nav>
+</aside>
+<div class="wrap">
+  <header>
+    <button class="btn" id="burger">☰</button>
+    <b id="crumb"></b><span class="sp"></span>
+    <div class="seg" id="lang">
+      <button data-l="hover">English + תרגום בריחוף</button><button data-l="he">עברית</button><button data-l="en">English</button>
+    </div>
+    <button class="btn" id="theme" title="Theme">◐</button>
+    <span class="role" id="role">…</span><button class="btn" id="logout">יציאה</button>
+  </header>
+  <main id="main"><p style="color:var(--mut)">Loading…</p></main>
+</div>
+</div>
+<style>
+.btn{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 13px;cursor:pointer}
+.btn:hover{border-color:var(--acc)}.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.d{color:var(--red)}
+.btn:disabled{opacity:.45;cursor:default}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.ph h1{font-size:23px;margin:0 0 4px}.ph p{margin:0;color:var(--mut);font-size:12.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px}
+.kpi{border-inline-start:3px solid var(--c);cursor:pointer}.kpi span{color:var(--mut);font-size:12px}.kpi b{display:block;font-size:26px;margin:4px 0}.kpi small{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-bottom:14px}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+.card h3{margin:0 0 14px;font-size:14px}
+.bars{display:flex;align-items:flex-end;gap:14px;height:190px;direction:ltr}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px;font-size:11px;color:var(--mut)}
+.bars i{display:block;width:60%;max-width:48px;border-radius:6px 6px 0 0;background:linear-gradient(#5a8cff,#2f63e0)}
+.st{display:grid;grid-template-columns:110px 1fr 24px;gap:8px;align-items:center;margin:11px 0;font-size:12.5px}
+.st i{height:6px;border-radius:9px;background:var(--acc);display:block}
+.li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.li:last-child{border:0}.li small{display:block;color:var(--mut)}
+.alert{background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+</style>
+<style>
+.bar{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar input,.bar select,.f input,.f select,.f textarea,.items input,.items select{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:0}
+.bar input{width:280px;max-width:100%}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+.t th{font-size:11.5px;color:var(--mut);text-align:start;padding:11px 10px;background:var(--bg);white-space:nowrap;font-weight:600}
+.t td{padding:10px;border-top:1px solid var(--line);vertical-align:middle}
+.t td.a{white-space:nowrap}.ib{border:0;background:none;cursor:pointer;padding:5px 6px;border-radius:7px}.ib:hover{background:var(--accs)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;background:var(--accs);color:var(--acc);white-space:nowrap}
+.badge.g{background:#159a631f;color:var(--green)}.badge.y{background:#c982071f;color:var(--amber)}.badge.r{background:#d9484f1f;color:var(--red)}.badge.n{background:#7a889e22;color:var(--mut)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:36px;text-align:center;color:var(--mut)}
+.ovl{position:fixed;inset:0;background:#0b1220aa;z-index:40;display:flex;align-items:center;justify-content:center;padding:14px}
+.dlg{background:var(--card);border-radius:16px;width:min(900px,100%);max-height:92vh;display:flex;flex-direction:column}
+.dlg.s{width:min(440px,100%)}
+.dlg header{position:static;border-radius:16px 16px 0 0;justify-content:space-between}
+.dlg .b{padding:18px;overflow:auto}.dlg footer{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.f{grid-template-columns:1fr}}
+.f label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mut);min-width:0}
+.f label>*:not(span){color:var(--text)}.f .w{grid-column:1/-1}
+.f .v{border-bottom:1px solid var(--line);padding:4px 0 8px;font-size:13.5px;white-space:pre-wrap;min-height:28px}
+.items{margin-top:18px}.items h4{margin:0 0 8px}
+.items td{padding:5px}.items input{width:100%;min-width:70px;padding:6px}
+.tot{margin-top:12px;text-align:end;font-size:15px}
+#tip{position:fixed;z-index:99;background:#101d35;color:#fff;border-radius:8px;padding:6px 11px;font-size:13px;pointer-events:none;display:none;direction:rtl;box-shadow:0 4px 14px #0004;max-width:280px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#101d35;color:#fff;border-radius:10px;padding:10px 16px;z-index:100;display:none;max-width:92vw}
+.steps{display:grid;gap:10px}.steps div{display:flex;gap:12px;align-items:flex-start}
+.steps i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accs);color:var(--acc);display:grid;place-items:center;font-style:normal;font-weight:600}
+</style>
+<div id="tip"></div><div id="toast"></div><div id="modal"></div>
+<script src="supabase.js"></script>
+<script>
+let lang='hover';try{lang=localStorage.getItem('erp-lang')||'hover'}catch(e){}
+const HE={
+'Dashboard':'דשבורד','Master Data':'נתוני בסיס','Customers':'לקוחות','Suppliers':'ספקים','Products':'מוצרים','Sales':'מכירות','Quotations':'הצעות מחיר','Sales Orders':'הזמנות לקוח','Purchasing':'רכש','Purchase Orders':'הזמנות רכש','Docs & Logistics':'מסמכים ולוגיסטיקה','Invoices / PI':'חשבוניות / פרופורמה','Packing Lists':'רשימות אריזה','Shipments':'משלוחים','Finance':'כספים','Receivables':'חייבים (לקבל)','Payables':'זכאים (לשלם)','Inventory':'מלאי','Team & System':'צוות ומערכת','Users':'משתמשים','Settings':'הגדרות',
+'System Admin':'מנהל מערכת','Editor':'עורך','Viewer':'צופה',
+'Code':'קוד','Name':'שם','Chinese Name':'שם בסינית','Country / Region':'מדינה','Contact Person':'איש קשר','Email':'מייל','Phone':'טלפון','Currency':'מטבע','Payment Terms':'תנאי תשלום','Incoterm':'תנאי משלוח','Credit Limit':'מסגרת אשראי','Account Level':'דירוג לקוח','Rating':'דירוג','Status':'סטטוס','Address':'כתובת','Remarks':'הערות','Category':'קטגוריה','City':'עיר','Lead Time (days)':'זמן אספקה (ימים)',
+'Description (EN)':'תיאור (אנגלית)','Description (CN)':'תיאור (סינית)','Item Barcode':'ברקוד','HS Code':'קוד מכס (HS)','Unit':'יחידה','Cost Price':'מחיר עלות','Sale Price':'מחיר מכירה','MOQ':'כמות מינימום','Pcs / Carton':'יחידות בקרטון','N.W. / Carton':'משקל נטו לקרטון','G.W. / Carton':'משקל ברוטו לקרטון','CBM / Carton':'נפח לקרטון','SKU':'מק״ט',
+'Customer':'לקוח','Supplier':'ספק','Customer PO No.':'מס׳ הזמנה של הלקוח','Order Date':'תאריך הזמנה','Quote Date':'תאריך הצעה','Valid Until':'בתוקף עד','Delivery Date':'תאריך אספקה','Destination':'יעד','Destination Port':'נמל יעד','Port of Loading':'נמל טעינה','Port of Discharge':'נמל פריקה','Sales Person':'איש מכירות','Payment Status':'סטטוס תשלום','Discount':'הנחה','Tax Rate (%)':'מס (%)','Freight / Charges':'הובלה / חיובים','Subtotal':'סכום ביניים','Tax':'מס','Grand Total':'סה״כ','Warehouse':'מחסן','Buyer':'קניין',
+'Document Type':'סוג מסמך','Related Sales Order':'הזמנת לקוח קשורה','Invoice Date':'תאריך חשבונית','Due Date':'לתשלום עד','Bank Details':'פרטי בנק','Related Invoice':'חשבונית קשורה','Date':'תאריך','Invoice':'חשבונית','Sales Order':'הזמנת לקוח','Purchase Order':'הזמנת רכש',
+'ETD':'תאריך יציאה (ETD)','ETA':'תאריך הגעה (ETA)','Carrier':'חברת ספנות','Vessel / Voyage':'אונייה / הפלגה','B/L No.':'מס׳ שטר מטען','Container No.':'מס׳ מכולה','Cartons':'קרטונים','G.W. (kg)':'ברוטו (ק״ג)','N.W. (kg)':'נטו (ק״ג)','CBM':'נפח (CBM)','Tracking No.':'מס׳ מעקב',
+'Amount':'סכום','Received Date':'תאריך קבלה','Paid Date':'תאריך תשלום','Method':'אמצעי תשלום','Reference No.':'אסמכתא','On Hand':'במלאי','Allocated':'משוריין','Available':'זמין','Safety Stock':'מלאי מינימום','Last Count Date':'ספירה אחרונה',
+'Line Items':'שורות מוצרים','Description':'תיאור','Qty':'כמות','Unit Price':'מחיר ליחידה','Add line':'הוסף שורה',
+'Draft':'טיוטה','Sent':'נשלח','Accepted':'אושר','Rejected':'נדחה','Expired':'פג תוקף','Confirmed':'מאושר','In Production':'בייצור','Partial':'חלקי','Shipped':'נשלח','Completed':'הושלם','Cancelled':'בוטל','Received':'התקבל','Paid':'שולם','Open':'פתוח','Overdue':'באיחור','Pending':'ממתין','Booked':'הוזמן מקום','Loaded':'נטען','Sailed':'הפליג','Arrived':'הגיע','Cleared':'שוחרר ממכס','Delivered':'נמסר','Normal':'תקין','Low Stock':'מלאי נמוך','Out of Stock':'אזל','Active':'פעיל','Inactive':'לא פעיל',
+'New':'חדש','Export CSV':'ייצוא לאקסל (CSV)','Search...':'חיפוש...','All statuses':'כל הסטטוסים','records':'רשומות','Actions':'פעולות','View':'צפייה','Edit':'עריכה','Delete':'מחיקה','Duplicate':'שכפול','Download document':'הורדת מסמך להדפסה','Close':'סגירה','Save':'שמירה','Cancel':'ביטול','No records yet':'אין עדיין רשומות',
+'Orders This Month':'הזמנות החודש','Outstanding AR':'חוב לקוחות פתוח','Open Orders':'הזמנות פתוחות','Shipments In Transit':'משלוחים בדרך','Low-stock SKUs':'מוצרים במלאי נמוך','Order Value · Last 6 Months':'שווי הזמנות · 6 חודשים אחרונים','Order Status Breakdown':'הזמנות לפי סטטוס','Recent Sales Orders':'הזמנות אחרונות','To-do & Alerts':'משימות והתראות','Quick Actions':'פעולות מהירות',
+'receivables still open':'חובות לקוחות פתוחים','orders awaiting shipment':'הזמנות מחכות למשלוח','documents still in draft':'מסמכים בטיוטה','SKUs below safety stock':'מוצרים מתחת למלאי המינימום',
+'New Sales Order':'הזמנת לקוח חדשה','New Quotation':'הצעת מחיר חדשה','New Invoice':'חשבונית חדשה','Import from 1688':'ייבוא מ-1688',
+'Company Profile (used on documents)':'פרטי החברה (מופיעים במסמכים)','Company Name (EN)':'שם החברה (אנגלית)','Company Name (CN)':'שם החברה (סינית)','Address (EN)':'כתובת (אנגלית)','Address (CN)':'כתובת (סינית)','Tax ID':'מספר עוסק','Business Defaults':'ברירות מחדל','USD → CNY rate':'שער דולר ליואן','Document number prefixes':'קידומות למספרי מסמכים','Save settings':'שמירת הגדרות',
+'Data Management':'ניהול נתונים','Download full backup':'הורדת גיבוי מלא','Restore from backup':'שחזור מגיבוי','Load demo data':'טעינת נתוני דמו','Clear all business data':'מחיקת כל הנתונים',
+'Who can do what':'מי יכול לעשות מה','How to add a user':'איך מוסיפים משתמש','Team list':'רשימת הצוות','Add person':'הוספת אדם','Job':'תפקיד בעבודה','Role':'הרשאה','Team':'צוות',
+'Everything: data, settings, team list, sharing':'הכול: נתונים, הגדרות, רשימת צוות, שיתוף','Creates, edits and deletes records':'יוצר, עורך ומוחק רשומות','Looks only, cannot change anything':'רק צופה, לא יכול לשנות כלום',
+'You':'אתה'
+};
+const tx=s=>lang==='he'?(HE[s]||s):s;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=s=>'<span'+(lang==='hover'&&HE[s]?' data-he="'+esc(HE[s])+'"':'')+'>'+esc(tx(s))+'</span>';
+const $=s=>document.querySelector(s);
+document.addEventListener('mouseover',e=>{const t=$('#tip');if(lang!=='hover'){t.style.display='none';return}
+  let el=e.target.closest('[data-he]');
+  if(!el){const c=e.target.closest('button,a,option,.badge,th');el=c&&c.querySelector&&c.querySelector('[data-he]')}
+  if(!el){t.style.display='none';return}
+  t.textContent=el.dataset.he;t.style.display='block';const r=el.getBoundingClientRect();
+  t.style.left=Math.max(6,Math.min(r.left,innerWidth-t.offsetWidth-6))+'px';
+  t.style.top=(r.bottom+38>innerHeight?r.top-36:r.bottom+7)+'px'});
+document.addEventListener('scroll',()=>$('#tip').style.display='none',true);
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._);t._=setTimeout(()=>t.style.display='none',3500)}
+const M=(en,he)=>lang==='en'?en:he;
+
+const CUR=['USD','EUR','CNY','GBP','JPY','AUD','HKD'],INC=['FOB','CIF','EXW','DAP','DDP','CFR'],LVL=['A - Key Account','B - Regular','C - New'];
+const CAT=['Jewelry & Accessories','Bags & Luggage','Apparel','Packaging','Daily Necessities','Toys & Gifts'];
+const WH=['Yiwu Main Warehouse','Yiwu Warehouse 2','Shanghai Bonded'];
+const f=(k,l,t,o,x)=>({k,l,t:t||'text',o,...x});
+const code=f('code','Code'),rem=f('remarks','Remarks','area'),cur=f('currency','Currency','sel',CUR);
+const money=[f('discount','Discount','num'),f('taxRate','Tax Rate (%)','num'),f('freight','Freight / Charges','num')];
+const C={
+customers:{t:'Customers',st:['Active','Inactive'],cols:['code','name','country','contact','email','currency','status'],f:[code,f('name','Name'),f('nameCn','Chinese Name'),f('country','Country / Region'),f('contact','Contact Person'),f('email','Email'),f('phone','Phone'),cur,f('terms','Payment Terms'),f('incoterm','Incoterm','sel',INC),f('credit','Credit Limit','num'),f('level','Account Level','sel',LVL),f('status','Status','st'),f('address','Address','area'),rem],pre:'CUS'},
+suppliers:{t:'Suppliers',st:['Active','Inactive'],cols:['code','name','category','contact','phone','city','leadTime','status'],f:[code,f('name','Name'),f('nameCn','Chinese Name'),f('category','Category','sel',CAT),f('contact','Contact Person'),f('phone','Phone'),f('email','Email'),f('city','City'),f('terms','Payment Terms'),cur,f('leadTime','Lead Time (days)','num'),f('level','Rating','sel',LVL),f('status','Status','st'),f('address','Address','area'),rem],pre:'SUP'},
+products:{t:'Products',st:['Active','Inactive'],cols:['code','nameEn','nameCn','category','unit','price','status'],f:[f('code','SKU'),f('nameEn','Description (EN)'),f('nameCn','Description (CN)'),f('category','Category','sel',CAT),f('barcode','Item Barcode'),f('hs','HS Code'),f('unit','Unit'),f('cost','Cost Price','num'),f('price','Sale Price','num'),cur,f('moq','MOQ','num'),f('pcsCarton','Pcs / Carton','num'),f('nw','N.W. / Carton','num'),f('gw','G.W. / Carton','num'),f('cbm','CBM / Carton','num'),f('status','Status','st'),rem],pre:'SKU'},
+quotations:{t:'Quotations',st:['Draft','Sent','Accepted','Rejected','Expired'],items:'price',cols:['code','customer','date','validUntil','_total','status'],f:[code,f('customer','Customer','ref','customers'),f('date','Quote Date','date'),f('validUntil','Valid Until','date'),cur,f('incoterm','Incoterm','sel',INC),f('destination','Destination Port'),f('leadTime','Lead Time (days)','num'),f('salesPerson','Sales Person'),f('status','Status','st'),...money,rem],title:'QUOTATION'},
+salesOrders:{t:'Sales Orders',st:['Draft','Confirmed','In Production','Partial','Shipped','Completed','Cancelled'],items:'price',cols:['code','customerPo','customer','date','delivery','_total','status'],f:[code,f('customerPo','Customer PO No.'),f('customer','Customer','ref','customers'),f('date','Order Date','date'),f('delivery','Delivery Date','date'),cur,f('incoterm','Incoterm','sel',INC),f('terms','Payment Terms'),f('destination','Destination'),f('pol','Port of Loading'),f('salesPerson','Sales Person'),f('payStatus','Payment Status','sel',['Open','Partial','Paid']),f('status','Status','st'),...money,rem],title:'SALES ORDER'},
+purchaseOrders:{t:'Purchase Orders',st:['Draft','Confirmed','Partial','Received','Completed','Cancelled'],items:'price',cols:['code','supplier','date','delivery','_total','status'],f:[code,f('supplier','Supplier','ref','suppliers'),f('date','Order Date','date'),f('delivery','Delivery Date','date'),cur,f('terms','Payment Terms'),f('warehouse','Warehouse','sel',WH),f('buyer','Buyer'),f('status','Status','st'),...money,rem],title:'PURCHASE ORDER'},
+invoices:{t:'Invoices / PI',st:['Draft','Sent','Confirmed','Paid','Cancelled'],items:'price',cols:['code','docType','customer','date','due','_total','status'],f:[code,f('docType','Document Type','sel',['Proforma Invoice','Commercial Invoice']),f('customer','Customer','ref','customers'),f('salesOrder','Related Sales Order','ref','salesOrders'),f('date','Invoice Date','date'),f('due','Due Date','date'),cur,f('incoterm','Incoterm','sel',INC),f('pol','Port of Loading'),f('pod','Port of Discharge'),f('terms','Payment Terms'),f('status','Status','st'),...money,f('bank','Bank Details','area'),rem],title:'INVOICE'},
+packingLists:{t:'Packing Lists',st:['Draft','Confirmed','Shipped'],items:'pack',cols:['code','invoice','customer','date','_cartons','_gw','_cbm','status'],f:[code,f('invoice','Related Invoice','ref','invoices'),f('customer','Customer','ref','customers'),f('date','Date','date'),f('pol','Port of Loading'),f('pod','Port of Discharge'),f('status','Status','st'),rem],title:'PACKING LIST'},
+shipments:{t:'Shipments',st:['Pending','Booked','Loaded','Sailed','Arrived','Cleared','Delivered'],cols:['code','customer','etd','eta','bl','container','status'],f:[code,f('customer','Customer','ref','customers'),f('salesOrder','Sales Order','ref','salesOrders'),f('invoice','Invoice','ref','invoices'),f('etd','ETD','date'),f('eta','ETA','date'),f('carrier','Carrier'),f('vessel','Vessel / Voyage'),f('bl','B/L No.'),f('container','Container No.'),f('pol','Port of Loading'),f('pod','Port of Discharge'),f('incoterm','Incoterm','sel',INC),f('cartons','Cartons','num'),f('gw','G.W. (kg)','num'),f('cbm','CBM','num'),f('tracking','Tracking No.'),f('status','Status','st'),rem]},
+receivables:{t:'Receivables',st:['Open','Partial','Paid','Overdue'],cols:['code','customer','invoice','amount','due','status'],f:[code,f('customer','Customer','ref','customers'),f('invoice','Invoice','ref','invoices'),f('amount','Amount','num'),cur,f('paidDate','Received Date','date'),f('due','Due Date','date'),f('method','Method'),f('reference','Reference No.'),f('status','Status','st'),rem]},
+payables:{t:'Payables',st:['Open','Partial','Paid','Overdue'],cols:['code','supplier','purchaseOrder','amount','due','status'],f:[code,f('supplier','Supplier','ref','suppliers'),f('purchaseOrder','Purchase Order','ref','purchaseOrders'),f('amount','Amount','num'),cur,f('paidDate','Paid Date','date'),f('due','Due Date','date'),f('method','Method'),f('reference','Reference No.'),f('status','Status','st'),rem]},
+inventory:{t:'Inventory',st:['Normal','Low Stock','Out of Stock'],cols:['code','sku','warehouse','onHand','allocated','_avail','safety','status'],f:[code,f('sku','SKU','ref','products'),f('warehouse','Warehouse','sel',WH),f('onHand','On Hand','num'),f('allocated','Allocated','num'),f('safety','Safety Stock','num'),f('unit','Unit'),f('countDate','Last Count Date','date'),f('status','Status','st'),rem],pre:'STK'}
+};
+const NAV=[[null,['dashboard']],['Master Data',['customers','suppliers','products']],['Sales',['quotations','salesOrders']],['Purchasing',['purchaseOrders']],['Docs & Logistics',['invoices','packingLists','shipments']],['Finance',['receivables','payables','inventory']],['Team & System',['users','settings']]];
+const title=k=>k==='dashboard'?'Dashboard':k==='users'?'Users':k==='settings'?'Settings':C[k].t;
+const DEF={nameEn:'Yiwu Yier Trading Co.,Ltd',currency:'USD',rate:7.15};
+let db,dl,ai,user,me=null,isAdmin=false,canWrite=false,data={},loaded={},S={...DEF},team=[],page='dashboard',q='',fs='';
+for(const k in C)data[k]=[];
+
+const n2=v=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const totals=r=>{const sub=(r.items||[]).reduce((a,i)=>a+(+i.qty||0)*(+i.price||0),0),tax=(sub-(+r.discount||0))*(+r.taxRate||0)/100;return{sub,tax,total:sub-(+r.discount||0)+tax+(+r.freight||0)}};
+const isoToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function refLabel(col,c){if(!c)return'';const r=(data[col]||[]).find(x=>x.code===c);const n=r&&(r.name||r.nameEn);return n?c+' · '+n:c}
+function badge(s){if(!s)return'';const g=/^(Completed|Paid|Active|Normal|Delivered|Accepted|Received|Arrived|Cleared)$/.test(s),y=/^(Partial|Open|Low Stock|Pending)$/.test(s),r=/^(Overdue|Out of Stock|Rejected)$/.test(s),n=/^(Draft|Inactive|Cancelled|Expired)$/.test(s);return'<span class="badge '+(g?'g':y?'y':r?'r':n?'n':'')+'">'+L(s)+'</span>'}
+function cell(col,k,r){const d=C[col];
+  if(k==='_total')return'<span class="num">'+esc(r.currency)+' <b>'+n2(totals(r).total)+'</b></span>';
+  if(k==='_cartons'||k==='_gw'||k==='_cbm'){const p=k.slice(1);return'<span class="num">'+n2((r.items||[]).reduce((a,i)=>a+(+i[p]||0),0))+'</span>'}
+  if(k==='_avail')return'<span class="num">'+n2((+r.onHand||0)-(+r.allocated||0))+'</span>';
+  const fd=d.f.find(x=>x.k===k);
+  if(fd.t==='st')return badge(r[k]);
+  if(fd.t==='ref')return esc(refLabel(fd.o,r[k]));
+  if(k==='amount'||k==='price')return'<span class="num">'+esc(r.currency)+' <b>'+n2(r[k])+'</b></span>';
+  return esc(r[k]===''||r[k]==null?'-':r[k])}
+function colLabel(col,k){return{_total:'Grand Total',_cartons:'Cartons',_gw:'G.W. (kg)',_cbm:'CBM',_avail:'Available'}[k]||C[col].f.find(x=>x.k===k).l}
+function roleName(){return isAdmin?'System Admin':canWrite?'Editor':'Viewer'}
+
+function render(){
+  document.documentElement.dir=lang==='he'?'rtl':'ltr';
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+  $('#nav').innerHTML=NAV.map(([h,ks])=>(h?'<h4>'+L(h)+'</h4>':'')+ks.map(k=>'<a data-go="'+k+'" class="'+(k===page?'on':'')+'">'+L(title(k))+'</a>').join('')).join('');
+  $('#crumb').innerHTML=L(title(page));
+  $('#role').innerHTML=(me&&me.name?esc(me.name)+' · ':'')+L(roleName());
+  $('#coName').textContent=S.nameEn||DEF.nameEn;
+  const m=$('#main');
+  if(!db){m.innerHTML='<div class="card empty">'+M('The database is not available in this view. Open the link while signed in to Claude.','בסיס הנתונים לא זמין בתצוגה הזו. פתח את הלינק כשאתה מחובר ל-Claude.')+'</div>';return}
+  if(page==='dashboard')m.innerHTML=dash();
+  else if(page==='settings'){if(!m.contains(document.activeElement)||!m.querySelector('#setform'))m.innerHTML=settingsPage()}
+  else if(page==='users')m.innerHTML=usersPage();
+  else listPage();
+}
+function listPage(){
+  const d=C[page],m=$('#main'),had=document.activeElement&&document.activeElement.id==='q';
+  let rows=data[page].slice().sort((a,b)=>String(a.code).localeCompare(String(b.code)));
+  if(fs)rows=rows.filter(r=>r.status===fs);
+  if(q){const s=q.toLowerCase();rows=rows.filter(r=>(JSON.stringify(r)+d.f.filter(x=>x.t==='ref').map(x=>refLabel(x.o,r[x.k])).join(' ')).toLowerCase().includes(s))}
+  const body=rows.length?'<div class="tw"><table class="t"><thead><tr>'+d.cols.map(k=>'<th>'+L(colLabel(page,k))+'</th>').join('')+'<th>'+L('Actions')+'</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+d.cols.map(k=>'<td>'+cell(page,k,r)+'</td>').join('')+'<td class="a" data-id="'+esc(r._id)+'"><button class="ib" data-act="view" aria-label="View">👁<span hidden data-he="צפייה"></span></button>'+(d.title?'<button class="ib" data-act="doc" aria-label="Download document">⬇<span hidden data-he="'+HE['Download document']+'"></span></button>':'')+(canWrite?'<button class="ib" data-act="edit" aria-label="Edit">✏️<span hidden data-he="עריכה"></span></button><button class="ib" data-act="del" aria-label="Delete">🗑<span hidden data-he="מחיקה"></span></button>':'')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">'+L('No records yet')+'</div>';
+  if(had&&$('#lbody')){$('#lbody').innerHTML=body;return}
+  m.innerHTML='<div class="ph"><div><h1>'+L(d.t)+'</h1><p>'+data[page].length+' '+L('records')+'</p></div><div class="row"><button class="btn" data-act="csv">'+L('Export CSV')+'</button>'+(page==='purchaseOrders'&&canWrite&&ai?'<button class="btn" data-act="1688">'+L('Import from 1688')+'</button>':'')+(canWrite?'<button class="btn p" data-act="new">+ '+L('New')+'</button>':'')+'</div></div><div class="card" style="padding:0"><div class="bar"><input id="q" placeholder="'+esc(tx('Search...'))+'" value="'+esc(q)+'"><select id="fs"><option value="">'+esc(tx('All statuses'))+'</option>'+d.st.map(s=>'<option value="'+s+'"'+(s===fs?' selected':'')+'>'+esc(tx(s))+'</option>').join('')+'</select></div><div id="lbody">'+body+'</div></div>';
+}
+function toUSD(v,c){return c==='CNY'?v/(S.rate||7.15):v}
+function dash(){
+  const so=data.salesOrders.filter(r=>r.status!=='Cancelled'),now=new Date(),mk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  const sum=a=>a.reduce((x,r)=>x+toUSD(totals(r).total,r.currency),0);
+  const month=sum(so.filter(r=>(r.date||'').startsWith(mk(now))));
+  const ar=data.receivables.filter(r=>r.status!=='Paid'),arSum=ar.reduce((a,r)=>a+toUSD(+r.amount||0,r.currency),0);
+  const open=so.filter(r=>['Confirmed','In Production','Partial'].includes(r.status)).length;
+  const transit=data.shipments.filter(r=>['Booked','Loaded','Sailed'].includes(r.status)).length+data.shipments.filter(r=>r.status==='Arrived').length;
+  const low=data.inventory.filter(r=>r.status!=='Normal').length;
+  const drafts=['quotations','salesOrders','purchaseOrders','invoices','packingLists'].reduce((a,k)=>a+data[k].filter(r=>r.status==='Draft').length,0);
+  const bars=[...Array(6)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return[d.toLocaleDateString('en-US',{month:'short',year:'numeric'}),sum(so.filter(r=>(r.date||'').startsWith(mk(d))))]});
+  const max=Math.max(1,...bars.map(b=>b[1])),fmt=v=>'$'+Math.round(v).toLocaleString('en-US');
+  const k=(c,l,v,go)=>'<div class="card kpi" style="--c:'+c+'" data-go="'+go+'"><span>'+L(l)+'</span><b class="num">'+v+'</b></div>';
+  const cnt={};data.salesOrders.forEach(r=>cnt[r.status]=(cnt[r.status]||0)+1);
+  const al=(n,l,go)=>'<div class="alert" data-go="'+go+'"><b>'+n+'</b> '+L(l)+'</div>';
+  return'<div class="ph"><div><h1>'+L('Dashboard')+'</h1><p>'+isoToday()+'</p></div></div><div class="kpis">'+k('#2f63e0','Orders This Month',fmt(month),'salesOrders')+k('#c98207','Outstanding AR',fmt(arSum),'receivables')+k('#6b5bd6','Open Orders',open,'salesOrders')+k('#1597a5','Shipments In Transit',transit,'shipments')+k('#d9484f','Low-stock SKUs',low,'inventory')+'</div><div class="grid2"><div class="card"><h3>'+L('Order Value · Last 6 Months')+'</h3><div class="bars">'+bars.map(b=>'<div><span class="num">'+fmt(b[1])+'</span><i style="height:'+(b[1]/max*75)+'%"></i><span>'+b[0]+'</span></div>').join('')+'</div></div><div class="card"><h3>'+L('Order Status Breakdown')+'</h3>'+Object.entries(cnt).map(([s,n])=>'<div class="st"><span>'+L(s)+'</span><i style="width:'+(n/Math.max(...Object.values(cnt))*100)+'%"></i><span>'+n+'</span></div>').join('')+'</div></div><div class="grid2"><div class="card"><h3>'+L('Recent Sales Orders')+'</h3>'+data.salesOrders.slice().sort((a,b)=>String(b.date).localeCompare(a.date)).slice(0,6).map(r=>'<div class="li" data-go="salesOrders"><div><b>'+esc(r.code)+'</b><small>'+esc(refLabel('customers',r.customer))+' · '+esc(r.date)+'</small></div><div class="row">'+cell('salesOrders','_total',r)+badge(r.status)+'</div></div>').join('')+'</div><div class="card"><h3>'+L('To-do & Alerts')+'</h3>'+al(ar.length,'receivables still open','receivables')+al(open,'orders awaiting shipment','salesOrders')+al(drafts,'documents still in draft','quotations')+al(low,'SKUs below safety stock','inventory')+(canWrite?'<h3 style="margin-top:18px">'+L('Quick Actions')+'</h3><div class="row"><button class="btn" data-quick="salesOrders">'+L('New Sales Order')+'</button><button class="btn" data-quick="quotations">'+L('New Quotation')+'</button><button class="btn" data-quick="invoices">'+L('New Invoice')+'</button>'+(ai?'<button class="btn" data-act="1688">'+L('Import from 1688')+'</button>':'')+'</div>':'')+'</div></div>';
+}
+function usersPage(){
+  const r=(n,d)=>'<div class="li" style="cursor:default"><b>'+L(n)+'</b><span>'+L(d)+'</span></div>';
+  const steps=lang==='en'?['In Supabase: Authentication → Users → Add user → Create new user.','Type their email and a temporary password, keep “Auto Confirm User” checked.','Come back here. They appear below as “Waiting for approval”.','Choose their level and send them the site link.']:['ב-Supabase: Authentication ← Users ← Add user ← Create new user.','כתוב את המייל שלו וסיסמה זמנית, והשאר את Auto Confirm User מסומן.','חזור לכאן. הוא יופיע למטה בתור ״ממתין לאישור״.','בחר לו רמה ושלח לו את הלינק של האתר.'];
+  const RL=[['pending',lang==='en'?'Waiting for approval / blocked':'ממתין לאישור / חסום'],['viewer',tx('Viewer')],['editor',tx('Editor')],['admin',tx('System Admin')]];
+  return'<div class="ph"><div><h1>'+L('Users')+'</h1></div></div><div class="grid2"><div class="card"><h3>'+L('How to add a user')+'</h3><div class="steps">'+steps.map((s,i)=>'<div><i>'+(i+1)+'</i><span>'+esc(s)+'</span></div>').join('')+'</div></div><div class="card"><h3>'+L('Who can do what')+'</h3>'+r('System Admin','Everything: data, settings, team list, sharing')+r('Editor','Creates, edits and deletes records')+r('Viewer','Looks only, cannot change anything')+'</div></div><div class="card"><h3>'+L('Team list')+'</h3><div class="tw"><table class="t"><thead><tr><th>'+L('Name')+'</th><th>'+L('Email')+'</th><th>'+L('Role')+'</th></tr></thead><tbody>'+team.map(p=>{const self=p.id===me.id,ed=isAdmin&&!self;return'<tr><td>'+(isAdmin?'<input data-pname="'+esc(p.id)+'" value="'+esc(p.name||'')+'">':esc(p.name||'-'))+(self?' ('+L('You')+')':'')+'</td><td>'+esc(p.email||'-')+'</td><td><select data-prole="'+esc(p.id)+'"'+(ed?'':' disabled')+'>'+RL.map(([v,l])=>'<option value="'+v+'"'+(v===p.role?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></td></tr>'}).join('')+'</tbody></table></div></div>';
+}
+const SETF=[f('nameEn','Company Name (EN)'),f('nameCn','Company Name (CN)'),f('addressEn','Address (EN)','area'),f('addressCn','Address (CN)','area'),f('phone','Phone'),f('email','Email'),f('taxId','Tax ID'),f('bank','Bank Details','area')];
+function settingsPage(){
+  const dis=isAdmin?'':' disabled',inp=x=>'<label class="'+(x.t==='area'?'w':'')+'">'+L(x.l)+(x.t==='area'?'<textarea rows="'+(x.k==='bank'?4:2)+'" id="s_'+x.k+'"'+dis+'>'+esc(S[x.k])+'</textarea>':'<input id="s_'+x.k+'" value="'+esc(S[x.k])+'"'+dis+'>')+'</label>';
+  return'<div class="ph"><div><h1>'+L('Settings')+'</h1></div>'+(isAdmin?'<button class="btn p" data-act="savesettings">'+L('Save settings')+'</button>':'')+'</div><div id="setform"><div class="card" style="margin-bottom:14px"><h3>'+L('Company Profile (used on documents)')+'</h3><div class="f">'+SETF.map(inp).join('')+'</div></div><div class="card" style="margin-bottom:14px"><h3>'+L('Business Defaults')+'</h3><div class="f"><label>'+L('Currency')+'<select id="s_currency"'+dis+'>'+CUR.map(c=>'<option'+(c===S.currency?' selected':'')+'>'+c+'</option>').join('')+'</select></label><label>'+L('USD → CNY rate')+'<input id="s_rate" type="number" step="any" value="'+esc(S.rate)+'"'+dis+'></label></div><h3 style="margin-top:20px">'+L('Document number prefixes')+'</h3><div class="f">'+Object.keys(C).filter(k=>!C[k].pre).map(k=>'<label>'+L(C[k].t)+'<input id="s_pre_'+k+'" value="'+esc(prefix(k))+'"'+dis+'></label>').join('')+'</div></div></div>'+(isAdmin?'<div class="card"><h3>'+L('Data Management')+'</h3><div class="row">'+(dl?'<button class="btn" data-act="backup">'+L('Download full backup')+'</button>':'')+'<label class="btn">'+L('Restore from backup')+'<input type="file" id="restore" accept=".json" hidden></label><button class="btn d" data-act="clear">'+L('Clear all business data')+'</button></div></div>':'');
+}
+const PRE={quotations:'QT',salesOrders:'SO',purchaseOrders:'PO',invoices:'PI',packingLists:'PL',shipments:'SHP',receivables:'AR',payables:'AP'};
+function prefix(k){return C[k].pre||S['pre_'+k]||PRE[k]}
+function nextCode(k){const p=prefix(k),y=k==='products'||k==='customers'||k==='suppliers'?'':new Date().getFullYear()+'-',base=p+'-'+y;let n=k==='products'?1000:0;data[k].forEach(r=>{if(String(r.code).startsWith(base)){const v=parseInt(String(r.code).slice(base.length));if(v>n)n=v}});return base+String(n+1).padStart(4,'0')}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clean=r=>{const o={...r};delete o._id;return o};
+
+function close_(){$('#modal').innerHTML=''}
+function dialog(head,body,btns,small){
+  $('#modal').innerHTML='<div class="ovl"><div class="dlg'+(small?' s':'')+'"><header><b>'+head+'</b><button class="ib" data-x>✕</button></header><div class="b">'+body+'</div><footer></footer></div></div>';
+  const ft=$('#modal footer');
+  btns.forEach(([l,cls,fn])=>{const b=document.createElement('button');b.className='btn '+cls;b.innerHTML=L(l);b.onclick=async()=>{b.disabled=true;try{await fn()}finally{b.disabled=false}};ft.append(b)});
+  $('#modal [data-x]').onclick=close_;
+}
+function confirmBox(msg,label,fn){dialog(L(label),esc(msg),[['Cancel','',close_],[label,'d',async()=>{close_();await fn()}]],true)}
+function fail(e){console.error(e);toast(M('That did not save. Check your permission or connection and try again.','זה לא נשמר. בדוק את ההרשאה או את החיבור ונסה שוב.'))}
+
+function viewRec(col,r){
+  const d=C[col];let h='<div class="f">'+d.f.map(x=>'<label class="'+(x.t==='area'?'w':'')+'">'+L(x.l)+'<div class="v">'+(x.t==='st'?badge(r[x.k]):esc(x.t==='ref'?refLabel(x.o,r[x.k]):(r[x.k]===''||r[x.k]==null?'-':r[x.k])))+'</div></label>').join('')+'</div>';
+  if(d.items){const pk=d.items==='pack',ks=pk?[['sku','SKU'],['desc','Description'],['qty','Qty'],['unit','Unit'],['cartons','Cartons'],['gw','G.W. (kg)'],['nw','N.W. (kg)'],['cbm','CBM']]:[['sku','SKU'],['barcode','Item Barcode'],['desc','Description'],['qty','Qty'],['unit','Unit'],['price','Unit Price'],['_a','Amount']];
+    h+='<div class="items"><h4>'+L('Line Items')+'</h4><div class="tw"><table class="t"><thead><tr>'+ks.map(k=>'<th>'+L(k[1])+'</th>').join('')+'</tr></thead><tbody>'+(r.items||[]).map(i=>'<tr>'+ks.map(k=>'<td>'+esc(k[0]==='_a'?n2(i.qty*i.price):i[k[0]])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+    if(!pk){const t=totals(r);h+='<div class="tot num">'+L('Subtotal')+': '+esc(r.currency)+' '+n2(t.sub)+' &nbsp; '+L('Tax')+': '+n2(t.tax)+' &nbsp; <b>'+L('Grand Total')+': '+esc(r.currency)+' '+n2(t.total)+'</b></div>'}h+='</div>'}
+  const b=[['Close','',close_]];
+  if(d.title&&dl)b.push(['Download document','',()=>docFile(col,r)]);
+  if(canWrite){b.push(['Duplicate','',()=>editRec(col,{...clean(r),code:nextCode(col)})]);b.push(['Edit','p',()=>editRec(col,r)])}
+  dialog(esc(r.code),h,b);
+}
+function editRec(col,r){
+  const d=C[col],isNew=!r||!r._id;
+  r=r||{code:nextCode(col),status:d.st[0],currency:S.currency,date:isoToday(),items:[]};
+  let items=(r.items||[]).map(i=>({...i}));
+  const ctl=x=>{const v=r[x.k]??'',id=' id="e_'+x.k+'"';
+    if(x.t==='area')return'<textarea rows="3"'+id+'>'+esc(v)+'</textarea>';
+    if(x.t==='st'||x.t==='sel'){let o=x.t==='st'?d.st:x.o;if(v&&!o.includes(v))o=[...o,v];return'<select'+id+'>'+(x.t==='sel'?'<option value=""></option>':'')+o.map(s=>'<option value="'+esc(s)+'"'+(s===v?' selected':'')+'>'+esc(x.t==='st'?tx(s):s)+'</option>').join('')+'</select>'}
+    if(x.t==='ref'){let o=data[x.o].map(z=>z.code);if(v&&!o.includes(v))o.push(v);return'<select'+id+'><option value=""></option>'+o.sort().map(c=>'<option value="'+esc(c)+'"'+(c===v?' selected':'')+'>'+esc(refLabel(x.o,c))+'</option>').join('')+'</select>'}
+    return'<input'+id+' type="'+(x.t==='num'?'number" step="any':x.t==='date'?'date':'text')+'" value="'+esc(v)+'">'};
+  dialog(isNew?L('New')+' · '+L(d.t):L('Edit')+' · '+esc(r.code),'<div class="f">'+d.f.map(x=>'<label class="'+(x.t==='area'?'w':'')+'">'+L(x.l)+ctl(x)+'</label>').join('')+'</div>'+(d.items?'<div class="items"><h4>'+L('Line Items')+'</h4><div class="tw"><table><thead></thead><tbody id="itb"></tbody></table></div><button class="btn" id="addl" style="margin-top:8px">+ '+L('Add line')+'</button></div>':''),
+  [['Cancel','',close_],['Save','p',async()=>{
+    const o=isNew?{}:clean(r);
+    d.f.forEach(x=>{const v=$('#e_'+x.k).value;o[x.k]=x.t==='num'?(v===''?0:+v):v});
+    if(d.items)o.items=items;
+    if(!o.code){toast(M('Code is required','חסר קוד'));return}
+    if(data[col].some(z=>z.code===o.code&&z._id!==r._id)){toast(M('This code already exists','הקוד הזה כבר קיים'));return}
+    try{await db.doc(col+'/'+(isNew?newId():r._id)).set(o);close_();toast(M('Saved','נשמר'))}catch(e){fail(e)}
+  }]]);
+  if(d.items){
+    const pk=d.items==='pack',ks=pk?[['qty','Qty'],['unit','Unit'],['cartons','Cartons'],['gw','G.W. (kg)'],['nw','N.W. (kg)'],['cbm','CBM']]:[['qty','Qty'],['unit','Unit'],['price','Unit Price']];
+    const draw=()=>{$('#modal .items thead').innerHTML='<tr><th>'+L('SKU')+'</th><th>'+L('Description')+'</th>'+ks.map(k=>'<th>'+L(k[1])+'</th>').join('')+'<th></th></tr>';
+      $('#itb').innerHTML=items.map((it,n)=>'<tr data-n="'+n+'"><td><select data-k="sku" style="max-width:130px"><option value=""></option>'+data.products.map(p=>p.code).sort().map(c=>'<option'+(c===it.sku?' selected':'')+'>'+esc(c)+'</option>').join('')+(it.sku&&!data.products.some(p=>p.code===it.sku)?'<option selected>'+esc(it.sku)+'</option>':'')+'</select></td><td><input data-k="desc" style="min-width:200px" value="'+esc(it.desc)+'"></td>'+ks.map(k=>'<td><input data-k="'+k[0]+'"'+(k[0]==='unit'?'':' type="number" step="any"')+' value="'+esc(it[k[0]])+'"></td>').join('')+'<td><button class="ib" data-rm>✕</button></td></tr>').join('')};
+    draw();
+    $('#addl').onclick=()=>{items.push({sku:'',desc:'',qty:1,unit:'PCS',...(pk?{cartons:0,gw:0,nw:0,cbm:0}:{price:0})});draw()};
+    $('#itb').oninput=e=>{const tr=e.target.closest('tr'),it=items[tr.dataset.n],k=e.target.dataset.k;it[k]=e.target.type==='number'?+e.target.value:e.target.value;
+      if(k==='sku'){const p=data.products.find(x=>x.code===it.sku);if(p){it.desc=p.nameEn+' / '+(p.nameCn||'');it.unit=p.unit;it.barcode=p.barcode||'';if(!pk)it.price=col==='purchaseOrders'?Math.round(p.cost*(r.currency==='CNY'?S.rate:1)*100)/100:p.price;draw()}}};
+    $('#itb').onclick=e=>{if(e.target.closest('[data-rm]')){items.splice(e.target.closest('tr').dataset.n,1);draw()}};
+  }
+}
+function save(name,text){const u=URL.createObjectURL(new Blob([text])),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function csv(col){const d=C[col],ks=d.f.map(x=>x.k),qq=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  save(col+'.csv','\ufeff'+[d.f.map(x=>qq(x.l)).join(',')].concat(data[col].map(r=>ks.map(k=>qq(r[k])).join(','))).join('\r\n'))}
+function docFile(col,r){
+  const d=C[col],pk=d.items==='pack',party=col==='purchaseOrders'?data.suppliers.find(x=>x.code===r.supplier):data.customers.find(x=>x.code===r.customer),t=totals(r);
+  const skip=['code','customer','supplier','status','discount','taxRate','freight','remarks','bank','docType','payStatus'];
+  const meta=d.f.filter(x=>!skip.includes(x.k)&&r[x.k]).map(x=>'<div><small>'+esc(x.l)+'</small>'+esc(r[x.k])+'</div>').join('');
+  const head=pk?['SKU','Description','Qty','Unit','Cartons','G.W.','N.W.','CBM']:['SKU','Description','Qty','Unit','Unit Price','Amount'];
+  const rows=(r.items||[]).map(i=>'<tr>'+(pk?[i.sku,i.desc,i.qty,i.unit,i.cartons,i.gw,i.nw,i.cbm]:[i.sku,i.desc,i.qty,i.unit,n2(i.price),n2(i.qty*i.price)]).map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
+  save(r.code+'.html','<!DOCTYPE html><meta charset="utf-8"><title>'+esc(r.code)+'</title><style>body{font:13px Arial,sans-serif;color:#111;max-width:800px;margin:24px auto;padding:0 16px}h1{font-size:20px;text-align:center;letter-spacing:2px}.c{text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #bbb;padding:6px;text-align:left}th{background:#f0f3f8}.m{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}.m small{display:block;color:#666}.t{text-align:right;margin-top:12px}pre{font:inherit;white-space:pre-wrap}button{margin:16px 0}@media print{button{display:none}}</style><button onclick="print()">Print / Save as PDF</button><div class="c"><b style="font-size:16px">'+esc(S.nameEn)+'</b><br>'+esc(S.addressEn)+'<br>'+esc(S.phone)+' · '+esc(S.email)+'</div><h1>'+esc(col==='invoices'?String(r.docType||d.title).toUpperCase():d.title)+'</h1><b>No. '+esc(r.code)+'</b>'+(party?'<p><b>'+(col==='purchaseOrders'?'Supplier':'To')+':</b> '+esc(party.name)+'<br>'+esc(party.address)+'</p>':'')+'<div class="m">'+meta+'</div><table><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows+'</table>'+(pk?'':'<div class="t">Subtotal: '+esc(r.currency)+' '+n2(t.sub)+(+r.discount?'<br>Discount: -'+n2(r.discount):'')+(t.tax?'<br>Tax: '+n2(t.tax):'')+(+r.freight?'<br>Freight: '+n2(r.freight):'')+'<br><b>TOTAL: '+esc(r.currency)+' '+n2(t.total)+'</b></div>')+(r.bank?'<p><b>Bank details</b></p><pre>'+esc(r.bank)+'</pre>':'')+(r.remarks?'<p><b>Remarks:</b> '+esc(r.remarks)+'</p>':''));
+}
+async function putAll(D){
+  for(const col of Object.keys(C))for(const r of (D[col]||[])){const id=String(r.code).replace(/[^\w-]/g,'_');await db.doc(col+'/'+id).set(clean(r))}
+  const s=(D.settings||[])[0];if(s)await db.doc('settings/main').set(clean(s));
+}
+async function wipe(){for(const col of Object.keys(C))for(const r of data[col].slice())await db.doc(col+'/'+r._id).delete()}
+function person(p){
+  dialog(L('Add person'),'<div class="f"><label class="w">'+L('Name')+'<input id="p_name" value="'+esc(p&&p.name)+'"></label><label class="w">'+L('Email')+'<input id="p_email" value="'+esc(p&&p.email)+'"></label><label class="w">'+L('Job')+'<input id="p_job" value="'+esc(p&&p.job)+'"></label><label class="w">'+L('Role')+'<select id="p_role">'+['System Admin','Editor','Viewer'].map(x=>'<option value="'+x+'"'+(p&&p.role===x?' selected':'')+'>'+esc(tx(x))+'</option>').join('')+'</select></label></div>',
+  [['Cancel','',close_],['Save','p',async()=>{const o={name:$('#p_name').value.trim(),email:$('#p_email').value.trim(),job:$('#p_job').value,role:$('#p_role').value};if(!o.name){toast(M('Name is required','חסר שם'));return}try{await db.doc('team/'+(p?p._id:newId())).set(o);close_()}catch(e){fail(e)}}]],true);
+}
+function import1688(){
+  dialog(L('Import from 1688'),'<p>'+M('Choose a screenshot of a 1688 order (or paste it with Ctrl+V). Claude reads it and prepares a draft purchase order for you to check.','בחר צילום מסך של הזמנה מ-1688 (או הדבק עם Ctrl+V). Claude יקרא אותו ויכין טיוטת הזמנת רכש, ותבדוק אותה לפני שמירה.')+'</p><input type="file" id="shot" accept="image/*"><p id="aist" style="color:var(--mut)"></p>',[['Close','',close_]],true);
+  const run=async file=>{const s=$('#aist');s.textContent=M('Reading the screenshot… this can take a minute','קורא את צילום המסך… זה יכול לקחת דקה');
+    try{const o=await ai.json('This is a screenshot of a 1688.com order. Reply with only JSON: {"supplier":{"name":"","contact":"","phone":"","city":""},"items":[{"desc":"English description / Chinese title","qty":0,"unit":"PCS","price":0}],"freight":0}. Prices in CNY. Use empty string or 0 when not visible.',{images:[file]});
+      const sup=o.supplier||{};let ex=data.suppliers.find(x=>sup.name&&(x.name===sup.name||x.nameCn===sup.name)),sc=ex&&ex.code;
+      if(!ex&&sup.name){sc=nextCode('suppliers');await db.doc('suppliers/'+newId()).set({code:sc,name:String(sup.name),nameCn:String(sup.name),contact:String(sup.contact||''),phone:String(sup.phone||''),city:String(sup.city||''),currency:'CNY',status:'Active'})}
+      editRec('purchaseOrders',{code:nextCode('purchaseOrders'),supplier:sc||'',status:'Draft',currency:'CNY',date:isoToday(),freight:+o.freight||0,items:(o.items||[]).map(i=>({sku:'',desc:String(i.desc||''),qty:+i.qty||0,unit:String(i.unit||'PCS'),price:+i.price||0}))});
+    }catch(e){s.textContent=M('Could not read the screenshot. Try another image.','לא הצלחתי לקרוא את צילום המסך. נסה תמונה אחרת.')}};
+  $('#shot').onchange=e=>e.target.files[0]&&run(e.target.files[0]);
+  window._paste=run;
+}
+document.addEventListener('paste',e=>{const x=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(x&&$('#shot'))window._paste(x)});
+
+const go=k=>{page=k;q='';fs='';$('#side').classList.remove('open');document.activeElement&&document.activeElement.blur&&document.activeElement.blur();render();scrollTo(0,0)};
+document.addEventListener('click',async e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  const qk=e.target.closest('[data-quick]');if(qk){editRec(qk.dataset.quick,null);return}
+  const lb=e.target.closest('#lang [data-l]');if(lb){lang=lb.dataset.l;try{localStorage.setItem('erp-lang',lang)}catch(x){}close_();document.activeElement.blur();render();return}
+  if(e.target.closest('#burger')){$('#side').classList.toggle('open');return}
+  if(e.target.closest('#theme')){const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dk?'light':'dark';try{localStorage.setItem('erp-theme',r.dataset.theme)}catch(x){}return}
+  const a=e.target.closest('[data-act]');if(!a)return;
+  const id=a.closest('[data-id]')?.dataset.id,r=C[page]&&data[page].find(x=>x._id===id),act=a.dataset.act;
+  if(act==='view')viewRec(page,r);
+  else if(act==='edit')editRec(page,r);
+  else if(act==='doc')docFile(page,r);
+  else if(act==='del')confirmBox(M('Delete '+r.code+'? This cannot be undone.','למחוק את '+r.code+'? אי אפשר לבטל.'),'Delete',async()=>{try{await db.doc(page+'/'+id).delete()}catch(x){fail(x)}});
+  else if(act==='new')editRec(page,null);
+  else if(act==='csv')csv(page);
+  else if(act==='1688')import1688();
+  else if(act==='addp')person(null);
+  else if(act==='editp')person(team.find(x=>x._id===id));
+  else if(act==='delp')confirmBox(M('Remove from the team list?','להסיר מרשימת הצוות?'),'Delete',async()=>{try{await db.doc('team/'+id).delete()}catch(x){fail(x)}});
+  else if(act==='savesettings'){const o=clean(S);document.querySelectorAll('#setform [id^=s_]').forEach(x=>o[x.id.slice(2)]=x.id==='s_rate'?(+x.value||7.15):x.value);try{await db.doc('settings/main').set(o);toast(M('Saved','נשמר'))}catch(x){fail(x)}}
+  else if(act==='backup'){const o={};for(const k in C)o[k]=data[k].map(clean);o.settings=[clean(S)];save('yier-erp-backup-'+isoToday()+'.json',JSON.stringify(o,null,1))}
+  else if(act==='demo')confirmBox(M('This adds the demo records and resets demo records that you edited.','זה מוסיף את רשומות הדמו, ומחזיר לקדמותן רשומות דמו שערכת.'),'Load demo data',async()=>{toast(M('Loading demo data…','טוען נתוני דמו…'));try{await putAll(await (await fetch('seed.json')).json());toast(M('Done','מוכן'))}catch(x){fail(x)}});
+  else if(act==='clear')confirmBox(M('This deletes every customer, order, invoice and other record. Download a backup first. It cannot be undone.','זה מוחק את כל הלקוחות, ההזמנות, החשבוניות וכל שאר הרשומות. כדאי להוריד גיבוי קודם. אי אפשר לבטל.'),'Clear all business data',async()=>{try{await wipe();toast(M('Cleared','נמחק'))}catch(x){fail(x)}});
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;listPage()}});
+document.addEventListener('change',e=>{if(e.target.id==='fs'){fs=e.target.value;e.target.blur();listPage()}
+  if(e.target.id==='restore'&&e.target.files[0]){const file=e.target.files[0];e.target.value='';confirmBox(M('Restore records from '+file.name+'? Records with the same code will be replaced.','לשחזר רשומות מהקובץ '+file.name+'? רשומות עם אותו קוד יוחלפו.'),'Restore from backup',async()=>{try{const D=JSON.parse(await file.text());await wipe();await putAll(D);toast(M('Restored','שוחזר'))}catch(x){fail(x)}})}});
+try{const t=localStorage.getItem('erp-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+
+const sb=supabase.createClient('https://qtfjmexvnkxnxjgpjqbv.supabase.co','sb_publishable_-IzzaFbWapXICYBpmhMbKQ_wCVwgnHd');
+let loadT,loading=0;
+async function loadAll(){
+  if(!me)return;const n=++loading,rows=[];
+  for(let i=0;;i+=1000){const{data:p,error}=await sb.from('records').select('collection,id,data').order('collection').order('id').range(i,i+999);if(error){console.error(error);return}rows.push(...p);if(p.length<1000)break}
+  const pr=await sb.from('profiles').select('*').order('email');
+  if(n!==loading||!me)return;
+  if(!pr.error)team=pr.data;
+  for(const k in C)data[k]=[];
+  S={...DEF};
+  for(const x of rows){if(C[x.collection])data[x.collection].push({...x.data,_id:x.id});else if(x.collection==='settings'&&x.id==='main')S={...DEF,...x.data}}
+  if(!(page==='users'&&document.activeElement&&document.activeElement.matches('[data-pname]')))render();
+}
+const soon=()=>{clearTimeout(loadT);loadT=setTimeout(loadAll,250)};
+db={doc:path=>{const[collection,id]=path.split('/');return{
+  async set(v){const{error}=await sb.from('records').upsert({collection,id,data:v,updated_at:new Date().toISOString()});if(error)throw error;soon()},
+  async delete(){const{data:d,error}=await sb.from('records').delete().match({collection,id}).select('id');if(error)throw error;if(!d.length)throw new Error('not allowed');soon()}}}};
+dl=true;ai=null;
+function gate(msg,form){$('#app').hidden=true;$('#gate').hidden=false;$('#gmsg').textContent=msg;['#lemail','#lpass','#lbtn'].forEach(x=>$(x).hidden=!form);$('#gout').hidden=form}
+async function enter(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session){me=null;gate('כניסה למערכת',true);return}
+  const{data:p,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
+  if(error){gate('אין חיבור למסד הנתונים. רענן את הדף ונסה שוב.',false);console.error(error);return}
+  if(!p||p.role==='pending'){gate('החשבון שלך ממתין לאישור של מנהל המערכת.',false);return}
+  me=p;isAdmin=p.role==='admin';canWrite=isAdmin||p.role==='editor';
+  $('#gate').hidden=true;$('#app').hidden=false;render();loadAll();
+}
+$('#login').onsubmit=async e=>{e.preventDefault();$('#gmsg').textContent='מתחבר…';
+  const{error}=await sb.auth.signInWithPassword({email:$('#lemail').value.trim(),password:$('#lpass').value});
+  if(error){$('#gmsg').textContent=error.status===400?'המייל או הסיסמה לא נכונים':'לא הצלחתי להתחבר. בדוק אינטרנט / VPN ונסה שוב';return}
+  $('#lpass').value='';enter()};
+const out=async()=>{await sb.auth.signOut({scope:'local'});location.reload()};
+$('#logout').onclick=out;$('#gout').onclick=out;
+document.addEventListener('change',async e=>{const t=e.target,id=t.dataset&&(t.dataset.prole||t.dataset.pname);if(!id)return;
+  const{error}=await sb.from('profiles').update(t.dataset.prole?{role:t.value}:{name:t.value.trim()}).eq('id',id);
+  if(error)fail(error);else toast(M('Saved','נשמר'));soon()});
+addEventListener('focus',()=>{if(me&&!$('#modal').innerHTML)soon()});
+setInterval(()=>{if(me&&!document.hidden&&!$('#modal').innerHTML&&page!=='settings'&&page!=='users')loadAll()},30000);
+enter();
+</script>
+</body>
+</html>
