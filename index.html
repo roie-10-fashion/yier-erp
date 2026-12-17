@@ -40,17 +40,17 @@ main{padding:26px 26px 60px;max-width:1300px;margin:auto}
 <div id="gate" hidden>
 <form id="login" class="gate-card">
   <div class="logo">YY</div><h2>Yiwu Yier Trading ERP</h2>
-  <p id="gmsg">כניסה למערכת</p>
-  <input id="lemail" type="email" placeholder="אימייל" autocomplete="username" required dir="ltr">
-  <input id="lpass" type="password" placeholder="סיסמה" autocomplete="current-password" required dir="ltr">
-  <button id="lbtn">כניסה</button>
-  <button type="button" id="gout" hidden>יציאה</button>
+  <p id="gmsg">Sign in</p>
+  <input id="lemail" type="email" placeholder="Email" title="אימייל" autocomplete="username" required dir="ltr">
+  <input id="lpass" type="password" placeholder="Password" title="סיסמה" autocomplete="current-password" required dir="ltr">
+  <button id="lbtn" title="כניסה">Sign in</button>
+  <button type="button" id="gout" title="יציאה" hidden>Sign out</button>
 </form>
 </div>
 <style>
 #gate{position:fixed;inset:0;display:grid;place-items:center;background:var(--side);padding:16px}
 #gate[hidden],#app[hidden]{display:none}
-.gate-card{background:var(--card);border-radius:16px;padding:28px;width:340px;max-width:100%;display:flex;flex-direction:column;gap:12px;text-align:center;direction:rtl}
+.gate-card{background:var(--card);border-radius:16px;padding:28px;width:340px;max-width:100%;display:flex;flex-direction:column;gap:12px;text-align:center;direction:ltr}
 .gate-card .logo{margin:auto}.gate-card h2{margin:0;font-size:18px}.gate-card p{margin:0;color:var(--mut)}
 .gate-card input{padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--bg)}
 .gate-card button{padding:10px;border-radius:9px;border:0;background:var(--acc);color:#fff;cursor:pointer}
@@ -70,7 +70,7 @@ main{padding:26px 26px 60px;max-width:1300px;margin:auto}
       <button data-l="hover">English + תרגום בריחוף</button><button data-l="he">עברית</button><button data-l="en">English</button>
     </div>
     <button class="btn" id="theme" title="Theme">◐</button>
-    <span class="role" id="role">…</span><button class="btn" id="logout">יציאה</button>
+    <span class="role" id="role">…</span><button class="btn" id="logout" title="יציאה">Sign out</button>
   </header>
   <main id="main"><p style="color:var(--mut)">Loading…</p></main>
 </div>
@@ -400,16 +400,16 @@ dl=true;ai=null;
 function gate(msg,form){$('#app').hidden=true;$('#gate').hidden=false;$('#gmsg').textContent=msg;['#lemail','#lpass','#lbtn'].forEach(x=>$(x).hidden=!form);$('#gout').hidden=form}
 async function enter(){
   const{data:{session}}=await sb.auth.getSession();
-  if(!session){me=null;gate('כניסה למערכת',true);return}
+  if(!session){me=null;gate('Sign in',true);return}
   const{data:p,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
-  if(error){gate('אין חיבור למסד הנתונים. רענן את הדף ונסה שוב.',false);console.error(error);return}
-  if(!p||p.role==='pending'){gate('החשבון שלך ממתין לאישור של מנהל המערכת.',false);return}
+  if(error){gate('Cannot reach the database. Refresh the page and try again.',false);console.error(error);return}
+  if(!p||p.role==='pending'){gate('Your account is waiting for admin approval.',false);return}
   me=p;isAdmin=p.role==='admin';canWrite=isAdmin||p.role==='editor';
   $('#gate').hidden=true;$('#app').hidden=false;render();loadAll();
 }
-$('#login').onsubmit=async e=>{e.preventDefault();$('#gmsg').textContent='מתחבר…';
+$('#login').onsubmit=async e=>{e.preventDefault();$('#gmsg').textContent='Signing in…';
   const{error}=await sb.auth.signInWithPassword({email:$('#lemail').value.trim(),password:$('#lpass').value});
-  if(error){$('#gmsg').textContent=error.status===400?'המייל או הסיסמה לא נכונים':'לא הצלחתי להתחבר. בדוק אינטרנט / VPN ונסה שוב';return}
+  if(error){$('#gmsg').textContent=error.status===400?'Wrong email or password':'Could not connect. Check your internet or VPN and try again';return}
   $('#lpass').value='';enter()};
 const out=async()=>{await sb.auth.signOut({scope:'local'});location.reload()};
 $('#logout').onclick=out;$('#gout').onclick=out;
