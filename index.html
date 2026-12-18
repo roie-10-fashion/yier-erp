@@ -171,6 +171,38 @@ document.addEventListener('scroll',()=>$('#tip').style.display='none',true);
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._);t._=setTimeout(()=>t.style.display='none',3500)}
 const M=(en,he)=>lang==='en'?en:he;
 
+const HSL=[
+['7117.19','Imitation jewellery of base metal (necklace, bracelet, ring, earrings)'],
+['7117.11','Imitation jewellery of base metal: cuff links and studs'],
+['7117.90','Imitation jewellery of other materials (plastic, resin, glass)'],
+['7113.19','Jewellery of precious metal (gold, silver)'],
+['7113.20','Jewellery of base metal clad with precious metal'],
+['7116.20','Articles of natural / synthetic stones or pearls'],
+['4202.99','Jewelry boxes and cases, outer surface plastic or textile'],
+['4420.90','Wooden jewelry boxes and caskets'],
+['4202.22','Handbags, outer surface plastic sheeting or textile'],
+['4202.21','Handbags, outer surface leather'],
+['4202.92','Toiletry / cosmetic bags, outer surface plastic or textile'],
+['4202.32','Wallets and purses, outer surface plastic or textile'],
+['4202.12','Backpacks and school bags, outer surface plastic or textile'],
+['9615.11','Combs and hair-slides of hard rubber or plastic'],
+['9615.19','Other combs and hair-slides'],
+['9615.90','Hair-pins, hair grips, hair elastics and other'],
+['6217.10','Textile accessories: scrunchies, belts and other made-up'],
+['9603.29','Hair brushes, makeup brushes'],
+['7009.92','Framed glass mirrors'],
+['9605.00','Travel sets for personal toilet / sewing'],
+['6505.00','Hats and headgear, knitted or textile'],
+['4203.30','Belts of leather'],
+['9004.10','Sunglasses'],
+['6117.10','Shawls and scarves, knitted'],
+['6214.30','Shawls and scarves of synthetic fibres'],
+['4821.10','Printed paper labels and stickers'],
+['4820.10','Notebooks, diaries and notepads'],
+['9608.10','Ball point pens'],
+['3926.40','Plastic statuettes and ornaments'],
+['3926.90','Other articles of plastic'],
+['9503.00','Toys']];
 const TEAM=['Roie Cohen','Erez Ariel'],PORTS=['Ningbo, China','Shanghai, China','Shenzhen (Yantian), China','Shenzhen (Shekou), China','Guangzhou (Nansha), China','Qingdao, China','Tianjin (Xingang), China','Xiamen, China','Dalian, China','Wenzhou, China','Taicang, China','Lianyungang, China','Fuzhou, China','Nanjing, China','Hong Kong, China','Yiwu (Inland Port / Rail), China'],CUR=['USD','EUR','CNY','GBP','JPY','AUD','HKD'],INC=['FOB','CIF','EXW','DAP','DDP','CFR'],LVL=['A - Key Account','B - Regular','C - New'];
 const CAT=['Jewelry & Accessories','Bags & Luggage','Apparel','Packaging','Daily Necessities','Toys & Gifts'];
 const WH=['Yiwu Main Warehouse','Yiwu Warehouse 2','Shanghai Bonded'];
@@ -306,7 +338,7 @@ function editRec(col,r){
   const ctl=x=>{const v=r[x.k]??'',id=' id="e_'+x.k+'"';
     if(x.t==='area')return'<textarea rows="3"'+id+'>'+esc(v)+'</textarea>';
     if(x.t==='st'||x.t==='sel'){let o=x.t==='st'?d.st:(()=>{const base=x.o.map(z=>String(z).toLowerCase().split(',')[0].trim());return[...x.o,...allVals(x.k).filter(z=>!x.o.includes(z)&&!base.includes(String(z).toLowerCase().split(',')[0].trim()))]})();if(v&&!o.includes(v))o=[...o,v];return'<select'+id+'>'+(x.t==='sel'?'<option value=""></option>':'')+o.map(s=>'<option value="'+esc(s)+'"'+(s===v?' selected':'')+'>'+esc(x.t==='st'?tx(s):s)+'</option>').join('')+(x.t==='sel'?'<option value="__new">'+esc(M('➕ Add new…','➕ הוספה…'))+'</option>':'')+'</select>'}
-    if(x.k==='hs')return'<input'+id+' type="text" value="'+esc(v)+'"><span style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="btn" data-hs="search">'+esc(M('Check HS online','בדוק HS אונליין'))+'</button><button type="button" class="btn" data-hs="taric">'+esc(M('EU TARIC','TARIC אירופה'))+'</button></span>'
+    if(x.k==='hs')return'<input'+id+' list="dl_hs" autocomplete="off" value="'+esc(v)+'"><datalist id="dl_hs">'+HSL.map(h=>'<option value="'+h[0]+'" label="'+esc(h[1])+'">').join('')+'</datalist>'
     if(x.k==='country')return'<input'+id+' list="dl_country" autocomplete="off" value="'+esc(v)+'"><datalist id="dl_country">'+[...new Set([...COUNTRIES,...allVals('country')])].sort().map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>'
     if(x.t==='ref'){let o=data[x.o].map(z=>z.code);if(v&&!o.includes(v))o.push(v);return'<select'+id+'><option value=""></option>'+o.sort().map(c=>'<option value="'+esc(c)+'"'+(c===v?' selected':'')+'>'+esc(refLabel(x.o,c))+'</option>').join('')+'</select>'}
     return'<input'+id+' type="'+(x.t==='num'?'number" step="any':x.t==='date'?'date':'text')+'" value="'+esc(v)+'">'};
@@ -528,10 +560,6 @@ $('#logout').onclick=out;$('#gout').onclick=out;
 document.addEventListener('change',async e=>{const t=e.target,id=t.dataset&&(t.dataset.prole||t.dataset.pname);if(!id)return;
   const{error}=await sb.from('profiles').update(t.dataset.prole?{role:t.value}:{name:t.value.trim()}).eq('id',id);
   if(error)fail(error);else toast(M('Saved','נשמר'));soon()});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hs]');if(!b)return;e.preventDefault();
-  if(b.dataset.hs==='taric'){window.open('https://ec.europa.eu/taxation_customs/dds2/taric/taric_consultation.jsp?Lang=en','_blank','noopener');return}
-  const n=($('#e_nameEn')?.value||'').replace(/\(inside[^)]*\)/i,'').replace(/\s+\/\s+.*$/,'').trim();
-  window.open('https://www.google.com/search?q='+encodeURIComponent('HS code '+n+' customs tariff'),'_blank','noopener')});
 document.addEventListener('change',e=>{const t=e.target;if(!(t.matches&&t.matches('#modal select')&&t.value==='__new'))return;
   const i=document.createElement('input');i.id=t.id;i.placeholder=M('Type the new value','כתוב את הערך החדש');
   if(t.id==='e_currency'){i.maxLength=3;i.placeholder='e.g. TRY';i.oninput=()=>{i.value=i.value.toUpperCase()}}
