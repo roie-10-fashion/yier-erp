@@ -236,7 +236,7 @@ function listPage(){
   if(had&&$('#lbody')){$('#lbody').innerHTML=body;return}
   m.innerHTML='<div class="ph"><div><h1>'+L(d.t)+'</h1><p>'+data[page].length+' '+L('records')+'</p></div><div class="row"><button class="btn" data-act="csv">'+L('Export CSV')+'</button>'+(canWrite&&['customers','suppliers','products'].includes(page)?'<label class="btn">'+L('Import CSV')+'<input type="file" id="csvin" accept=".csv" hidden></label>':'')+(page==='purchaseOrders'&&canWrite&&ai?'<button class="btn" data-act="1688">'+L('Import from 1688')+'</button>':'')+(canWrite?'<button class="btn p" data-act="new">+ '+L('New')+'</button>':'')+'</div></div><div class="card" style="padding:0"><div class="bar"><input id="q" placeholder="'+esc(tx('Search...'))+'" value="'+esc(q)+'"><select id="fs"><option value="">'+esc(tx('All statuses'))+'</option>'+d.st.map(s=>'<option value="'+s+'"'+(s===fs?' selected':'')+'>'+esc(tx(s))+'</option>').join('')+'</select></div><div id="lbody">'+body+'</div></div>';
 }
-function toUSD(v,c){return c==='CNY'?v/(S.rate||7.15):v}
+function toUSD(v,c){if(!c||c==='USD')return v;if(c==='CNY')return v/(S.rate||7.15);const r=+S['rate_'+c];return r?v/r:v}
 function dash(){
   const so=data.salesOrders.filter(r=>r.status!=='Cancelled'),now=new Date(),mk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
   const sum=a=>a.reduce((x,r)=>x+toUSD(totals(r).total,r.currency),0);
@@ -262,7 +262,7 @@ function usersPage(){
 const SETF=[f('nameEn','Company Name (EN)'),f('nameCn','Company Name (CN)'),f('addressEn','Address (EN)','area'),f('addressCn','Address (CN)','area'),f('phone','Phone'),f('email','Email'),f('taxId','Tax ID'),f('bank','Bank Details','area')];
 function settingsPage(){
   const dis=isAdmin?'':' disabled',inp=x=>'<label class="'+(x.t==='area'?'w':'')+'">'+L(x.l)+(x.t==='area'?'<textarea rows="'+(x.k==='bank'?4:2)+'" id="s_'+x.k+'"'+dis+'>'+esc(S[x.k])+'</textarea>':'<input id="s_'+x.k+'" value="'+esc(S[x.k])+'"'+dis+'>')+'</label>';
-  return'<div class="ph"><div><h1>'+L('Settings')+'</h1></div>'+(isAdmin?'<button class="btn p" data-act="savesettings">'+L('Save settings')+'</button>':'')+'</div><div id="setform"><div class="card" style="margin-bottom:14px"><h3>'+L('Company Profile (used on documents)')+'</h3><div class="f">'+SETF.map(inp).join('')+'</div></div><div class="card" style="margin-bottom:14px"><h3>'+L('Business Defaults')+'</h3><div class="f"><label>'+L('Currency')+'<select id="s_currency"'+dis+'>'+CUR.map(c=>'<option'+(c===S.currency?' selected':'')+'>'+c+'</option>').join('')+'</select></label><label>'+L('USD → CNY rate')+'<input id="s_rate" type="number" step="any" value="'+esc(S.rate)+'"'+dis+'></label></div><h3 style="margin-top:20px">'+L('Document number prefixes')+'</h3><div class="f">'+Object.keys(C).filter(k=>!C[k].pre).map(k=>'<label>'+L(C[k].t)+'<input id="s_pre_'+k+'" value="'+esc(prefix(k))+'"'+dis+'></label>').join('')+'</div></div></div>'+(isAdmin?'<div class="card"><h3>'+L('Data Management')+'</h3><div class="row">'+(dl?'<button class="btn" data-act="backup">'+L('Download full backup')+'</button>':'')+'<label class="btn">'+L('Import data')+'<input type="file" id="restore" accept=".json" hidden></label><button class="btn d" data-act="clear">'+L('Clear all business data')+'</button></div></div>':'');
+  return'<div class="ph"><div><h1>'+L('Settings')+'</h1></div>'+(isAdmin?'<button class="btn p" data-act="savesettings">'+L('Save settings')+'</button>':'')+'</div><div id="setform"><div class="card" style="margin-bottom:14px"><h3>'+L('Company Profile (used on documents)')+'</h3><div class="f">'+SETF.map(inp).join('')+'</div></div><div class="card" style="margin-bottom:14px"><h3>'+L('Business Defaults')+'</h3><div class="f"><label>'+L('Currency')+'<select id="s_currency"'+dis+'>'+curList().map(c=>'<option'+(c===S.currency?' selected':'')+'>'+c+'</option>').join('')+'</select></label><label>'+L('USD → CNY rate')+'<input id="s_rate" type="number" step="any" value="'+esc(S.rate)+'"'+dis+'></label>'+curList().filter(c=>c!=='USD'&&c!=='CNY').map(c=>'<label>1 USD = ? '+esc(c)+'<input id="s_rate_'+c+'" type="number" step="any" value="'+esc(S['rate_'+c]||'')+'"'+dis+'></label>').join('')+'<p style="grid-column:1/-1;margin:0;color:var(--mut);font-size:12px">'+M('Used for the dashboard totals. A currency with no rate is counted 1:1 with USD.','משמש לסכומים בדשבורד. מטבע בלי שער נספר 1:1 לדולר.')+'</p></div><h3 style="margin-top:20px">'+L('Document number prefixes')+'</h3><div class="f">'+Object.keys(C).filter(k=>!C[k].pre).map(k=>'<label>'+L(C[k].t)+'<input id="s_pre_'+k+'" value="'+esc(prefix(k))+'"'+dis+'></label>').join('')+'</div></div></div>'+(isAdmin?'<div class="card"><h3>'+L('Data Management')+'</h3><div class="row">'+(dl?'<button class="btn" data-act="backup">'+L('Download full backup')+'</button>':'')+'<label class="btn">'+L('Import data')+'<input type="file" id="restore" accept=".json" hidden></label><button class="btn d" data-act="clear">'+L('Clear all business data')+'</button></div></div>':'');
 }
 const PRE={quotations:'QT',salesOrders:'SO',purchaseOrders:'PO',invoices:'PI',packingLists:'PL',shipments:'SHP',receivables:'AR',payables:'AP'};
 function prefix(k){return C[k].pre||S['pre_'+k]||PRE[k]}
@@ -270,6 +270,9 @@ function nextCode(k){const p=prefix(k),y=k==='products'||k==='customers'||k==='s
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const clean=r=>{const o={...r};delete o._id;return o};
 
+const allVals=k=>{const z=new Set();for(const c of Object.keys(C))for(const r of data[c]||[])if(r[k])z.add(String(r[k]));return[...z]};
+const curList=()=>[...new Set([...CUR,...allVals('currency')])];
+const COUNTRIES=['Albania','Argentina','Australia','Austria','Bangladesh','Belgium','Brazil','Bulgaria','Canada','Chile','China','Colombia','Croatia','Czech Republic','Denmark','Egypt','Estonia','Finland','France','Germany','Greece','Hong Kong','Hungary','India','Indonesia','Ireland','Israel','Italy','Japan','Jordan','Kazakhstan','Kuwait','Latvia','Lithuania','Malaysia','Mexico','Morocco','Netherlands','New Zealand','Norway','Pakistan','Peru','Philippines','Poland','Portugal','Qatar','Romania','Russia','Saudi Arabia','Serbia','Singapore','Slovakia','Slovenia','South Africa','South Korea','Spain','Sweden','Switzerland','Taiwan','Thailand','Turkey','Ukraine','United Arab Emirates','United Kingdom','United States','Vietnam'];
 function close_(){$('#modal').innerHTML=''}
 function dialog(head,body,btns,small){
   $('#modal').innerHTML='<div class="ovl"><div class="dlg'+(small?' s':'')+'"><header><b>'+head+'</b><button class="ib" data-x>✕</button></header><div class="b">'+body+'</div><footer></footer></div></div>';
@@ -296,7 +299,8 @@ function editRec(col,r){
   let items=(r.items||[]).map(i=>({...i}));
   const ctl=x=>{const v=r[x.k]??'',id=' id="e_'+x.k+'"';
     if(x.t==='area')return'<textarea rows="3"'+id+'>'+esc(v)+'</textarea>';
-    if(x.t==='st'||x.t==='sel'){let o=x.t==='st'?d.st:x.o;if(v&&!o.includes(v))o=[...o,v];return'<select'+id+'>'+(x.t==='sel'?'<option value=""></option>':'')+o.map(s=>'<option value="'+esc(s)+'"'+(s===v?' selected':'')+'>'+esc(x.t==='st'?tx(s):s)+'</option>').join('')+'</select>'}
+    if(x.t==='st'||x.t==='sel'){let o=x.t==='st'?d.st:[...new Set([...x.o,...allVals(x.k)])];if(v&&!o.includes(v))o=[...o,v];return'<select'+id+'>'+(x.t==='sel'?'<option value=""></option>':'')+o.map(s=>'<option value="'+esc(s)+'"'+(s===v?' selected':'')+'>'+esc(x.t==='st'?tx(s):s)+'</option>').join('')+(x.t==='sel'?'<option value="__new">'+esc(M('➕ Add new…','➕ הוספה…'))+'</option>':'')+'</select>'}
+    if(x.k==='country')return'<input'+id+' list="dl_country" autocomplete="off" value="'+esc(v)+'"><datalist id="dl_country">'+[...new Set([...COUNTRIES,...allVals('country')])].sort().map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>'
     if(x.t==='ref'){let o=data[x.o].map(z=>z.code);if(v&&!o.includes(v))o.push(v);return'<select'+id+'><option value=""></option>'+o.sort().map(c=>'<option value="'+esc(c)+'"'+(c===v?' selected':'')+'>'+esc(refLabel(x.o,c))+'</option>').join('')+'</select>'}
     return'<input'+id+' type="'+(x.t==='num'?'number" step="any':x.t==='date'?'date':'text')+'" value="'+esc(v)+'">'};
   dialog(isNew?L('New')+' · '+L(d.t):L('Edit')+' · '+esc(r.code),'<div class="f">'+d.f.map(x=>'<label class="'+(x.t==='area'?'w':'')+'">'+L(x.l)+ctl(x)+'</label>').join('')+'</div>'+(d.items?'<div class="items"><h4>'+L('Line Items')+'</h4><div class="tw"><table><thead></thead><tbody id="itb"></tbody></table></div><button class="btn" id="addl" style="margin-top:8px">+ '+L('Add line')+'</button></div>':''),
@@ -393,7 +397,7 @@ document.addEventListener('click',async e=>{
   else if(act==='addp')person(null);
   else if(act==='editp')person(team.find(x=>x._id===id));
   else if(act==='delp')confirmBox(M('Remove from the team list?','להסיר מרשימת הצוות?'),'Delete',async()=>{try{await db.doc('team/'+id).delete()}catch(x){fail(x)}});
-  else if(act==='savesettings'){const o=clean(S);document.querySelectorAll('#setform [id^=s_]').forEach(x=>o[x.id.slice(2)]=x.id==='s_rate'?(+x.value||7.15):x.value);try{await db.doc('settings/main').set(o);toast(M('Saved','נשמר'))}catch(x){fail(x)}}
+  else if(act==='savesettings'){const o=clean(S);document.querySelectorAll('#setform [id^=s_]').forEach(x=>o[x.id.slice(2)]=x.id==='s_rate'?(+x.value||7.15):x.id.startsWith('s_rate_')?(+x.value||''):x.value);try{await db.doc('settings/main').set(o);toast(M('Saved','נשמר'))}catch(x){fail(x)}}
   else if(act==='backup'){const o={};for(const k in C)o[k]=data[k].map(clean);o.settings=[clean(S)];save('yier-erp-backup-'+isoToday()+'.json',JSON.stringify(o,null,1))}
   else if(act==='demo')confirmBox(M('This adds the demo records and resets demo records that you edited.','זה מוסיף את רשומות הדמו, ומחזיר לקדמותן רשומות דמו שערכת.'),'Load demo data',async()=>{toast(M('Loading demo data…','טוען נתוני דמו…'));try{await putAll(await (await fetch('seed.json')).json());toast(M('Done','מוכן'))}catch(x){fail(x)}});
   else if(act==='clear')confirmBox(M('This deletes every customer, order, invoice and other record. Download a backup first. It cannot be undone.','זה מוחק את כל הלקוחות, ההזמנות, החשבוניות וכל שאר הרשומות. כדאי להוריד גיבוי קודם. אי אפשר לבטל.'),'Clear all business data',async()=>{try{await wipe();toast(M('Cleared','נמחק'))}catch(x){fail(x)}});
@@ -466,6 +470,10 @@ $('#logout').onclick=out;$('#gout').onclick=out;
 document.addEventListener('change',async e=>{const t=e.target,id=t.dataset&&(t.dataset.prole||t.dataset.pname);if(!id)return;
   const{error}=await sb.from('profiles').update(t.dataset.prole?{role:t.value}:{name:t.value.trim()}).eq('id',id);
   if(error)fail(error);else toast(M('Saved','נשמר'));soon()});
+document.addEventListener('change',e=>{const t=e.target;if(!(t.matches&&t.matches('#modal select')&&t.value==='__new'))return;
+  const i=document.createElement('input');i.id=t.id;i.placeholder=M('Type the new value','כתוב את הערך החדש');
+  if(t.id==='e_currency'){i.maxLength=3;i.placeholder='e.g. TRY';i.oninput=()=>{i.value=i.value.toUpperCase()}}
+  t.replaceWith(i);i.focus()});
 addEventListener('focus',()=>{if(me&&!$('#modal').innerHTML)soon()});
 setInterval(()=>{if(me&&!document.hidden&&!$('#modal').innerHTML&&page!=='settings'&&page!=='users')loadAll()},30000);
 enter();
