@@ -71,6 +71,7 @@ main{padding:26px 26px 60px;max-width:1300px;margin:auto}
     <div class="seg" id="lang">
       <button data-l="hover">English + תרגום בריחוף</button><button data-l="he">עברית</button><button data-l="en">English</button>
     </div>
+    <label class="btn" id="topimp" hidden title="ייבוא נתונים (רק מוסיף, לא מוחק)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg> <span id="topimpt">Import data</span><input type="file" id="restore2" accept=".json" hidden></label>
     <button class="btn" id="theme" title="Theme">◐</button>
     <span class="role" id="role">…</span><button class="btn" id="logout" title="יציאה">Sign out</button>
   </header>
@@ -217,7 +218,7 @@ function render(){
   document.documentElement.dir=lang==='he'?'rtl':'ltr';
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
   $('#nav').innerHTML=NAV.map(([h,ks])=>(h?'<h4>'+L(h)+'</h4>':'')+ks.map(k=>'<a data-go="'+k+'" class="'+(k===page?'on':'')+'">'+L(title(k))+'</a>').join('')).join('');
-  $('#crumb').innerHTML=L(title(page));
+  $('#crumb').innerHTML=L(title(page));$('#topimp').hidden=!canWrite;$('#topimpt').innerHTML=L('Import data');
   $('#role').innerHTML=(me&&me.name?esc(me.name)+' · ':'')+L(roleName());
   $('#coName').textContent=S.nameEn||DEF.nameEn;
   const m=$('#main');
@@ -434,7 +435,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;listPage()}});
 document.addEventListener('change',e=>{if(e.target.id==='fs'){fs=e.target.value;e.target.blur();listPage()}
-  if(e.target.id==='restore'&&e.target.files[0]){const file=e.target.files[0];e.target.value='';confirmBox(M('Add the records from '+file.name+'? Nothing is deleted or changed. Records whose code already exists are skipped.','להוסיף את הרשומות מהקובץ '+file.name+'? שום דבר לא נמחק ולא משתנה. רשומות שהקוד שלהן כבר קיים ידולגו.'),'Import data',async()=>{try{toast(M('Importing…','מייבא…'));const[n,k]=await addAll(JSON.parse(await file.text()));toast(M('Added '+n+', skipped '+k,'נוספו '+n+', דולגו '+k))}catch(x){fail(x)}})}
+  if(/^restore2?$/.test(e.target.id)&&e.target.files[0]){const file=e.target.files[0];e.target.value='';confirmBox(M('Add the records from '+file.name+'? Nothing is deleted or changed. Records whose code already exists are skipped.','להוסיף את הרשומות מהקובץ '+file.name+'? שום דבר לא נמחק ולא משתנה. רשומות שהקוד שלהן כבר קיים ידולגו.'),'Import data',async()=>{try{toast(M('Importing…','מייבא…'));const[n,k]=await addAll(JSON.parse(await file.text()));toast(M('Added '+n+', skipped '+k,'נוספו '+n+', דולגו '+k))}catch(x){fail(x)}})}
   if(e.target.id==='csvin'&&e.target.files[0]){const file=e.target.files[0],col=page;e.target.value='';confirmBox(M('Add the rows from '+file.name+' to this list? Nothing is deleted or changed. Rows whose name already exists are skipped.','להוסיף את השורות מהקובץ '+file.name+' לרשימה הזו? שום דבר לא נמחק ולא משתנה. שורות ששמן כבר קיים ידולגו.'),'Import CSV',async()=>{try{toast(M('Importing…','מייבא…'));const[n,k]=await addCSV(col,await file.text());toast(M('Added '+n+', skipped '+k,'נוספו '+n+', דולגו '+k))}catch(x){fail(x)}})}
 });
 try{const t=localStorage.getItem('erp-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
