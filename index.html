@@ -306,6 +306,7 @@ function editRec(col,r){
   const ctl=x=>{const v=r[x.k]??'',id=' id="e_'+x.k+'"';
     if(x.t==='area')return'<textarea rows="3"'+id+'>'+esc(v)+'</textarea>';
     if(x.t==='st'||x.t==='sel'){let o=x.t==='st'?d.st:(()=>{const base=x.o.map(z=>String(z).toLowerCase().split(',')[0].trim());return[...x.o,...allVals(x.k).filter(z=>!x.o.includes(z)&&!base.includes(String(z).toLowerCase().split(',')[0].trim()))]})();if(v&&!o.includes(v))o=[...o,v];return'<select'+id+'>'+(x.t==='sel'?'<option value=""></option>':'')+o.map(s=>'<option value="'+esc(s)+'"'+(s===v?' selected':'')+'>'+esc(x.t==='st'?tx(s):s)+'</option>').join('')+(x.t==='sel'?'<option value="__new">'+esc(M('➕ Add new…','➕ הוספה…'))+'</option>':'')+'</select>'}
+    if(x.k==='hs')return'<input'+id+' type="text" value="'+esc(v)+'"><span style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="btn" data-hs="search">'+esc(M('Check HS online','בדוק HS אונליין'))+'</button><button type="button" class="btn" data-hs="taric">'+esc(M('EU TARIC','TARIC אירופה'))+'</button></span>'
     if(x.k==='country')return'<input'+id+' list="dl_country" autocomplete="off" value="'+esc(v)+'"><datalist id="dl_country">'+[...new Set([...COUNTRIES,...allVals('country')])].sort().map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>'
     if(x.t==='ref'){let o=data[x.o].map(z=>z.code);if(v&&!o.includes(v))o.push(v);return'<select'+id+'><option value=""></option>'+o.sort().map(c=>'<option value="'+esc(c)+'"'+(c===v?' selected':'')+'>'+esc(refLabel(x.o,c))+'</option>').join('')+'</select>'}
     return'<input'+id+' type="'+(x.t==='num'?'number" step="any':x.t==='date'?'date':'text')+'" value="'+esc(v)+'">'};
@@ -527,6 +528,10 @@ $('#logout').onclick=out;$('#gout').onclick=out;
 document.addEventListener('change',async e=>{const t=e.target,id=t.dataset&&(t.dataset.prole||t.dataset.pname);if(!id)return;
   const{error}=await sb.from('profiles').update(t.dataset.prole?{role:t.value}:{name:t.value.trim()}).eq('id',id);
   if(error)fail(error);else toast(M('Saved','נשמר'));soon()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hs]');if(!b)return;e.preventDefault();
+  if(b.dataset.hs==='taric'){window.open('https://ec.europa.eu/taxation_customs/dds2/taric/taric_consultation.jsp?Lang=en','_blank','noopener');return}
+  const n=($('#e_nameEn')?.value||'').replace(/\(inside[^)]*\)/i,'').replace(/\s+\/\s+.*$/,'').trim();
+  window.open('https://www.google.com/search?q='+encodeURIComponent('HS code '+n+' customs tariff'),'_blank','noopener')});
 document.addEventListener('change',e=>{const t=e.target;if(!(t.matches&&t.matches('#modal select')&&t.value==='__new'))return;
   const i=document.createElement('input');i.id=t.id;i.placeholder=M('Type the new value','כתוב את הערך החדש');
   if(t.id==='e_currency'){i.maxLength=3;i.placeholder='e.g. TRY';i.oninput=()=>{i.value=i.value.toUpperCase()}}
