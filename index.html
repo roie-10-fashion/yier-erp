@@ -135,7 +135,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
 <script src="supabase.js"></script>
 <script>
 let lang='hover';try{lang=localStorage.getItem('erp-lang')||'hover'}catch(e){}
-const HE={
+const HE={'Cost Price (USD)':'מחיר עלות (דולר)','Cost Price (RMB)':'מחיר עלות (RMB)',
 'Dashboard':'דשבורד','Master Data':'נתוני בסיס','Customers':'לקוחות','Suppliers':'ספקים','Products':'מוצרים','Sales':'מכירות','Quotations':'הצעות מחיר','Sales Orders':'הזמנות לקוח','Purchasing':'רכש','Purchase Orders':'הזמנות רכש','Docs & Logistics':'מסמכים ולוגיסטיקה','Invoices / PI':'חשבוניות / פרופורמה','Packing Lists':'רשימות אריזה','Shipments':'משלוחים','Finance':'כספים','Receivables':'חייבים (לקבל)','Payables':'זכאים (לשלם)','Inventory':'מלאי','Team & System':'צוות ומערכת','Users':'משתמשים','Settings':'הגדרות',
 'System Admin':'מנהל מערכת','Editor':'עורך','Viewer':'צופה',
 'Code':'קוד','Name':'שם','Chinese Name':'שם בסינית','Country / Region':'מדינה','Contact Person':'איש קשר','Email':'מייל','Phone':'טלפון','Currency':'מטבע','Payment Terms':'תנאי תשלום','Incoterm':'תנאי משלוח','Credit Limit':'מסגרת אשראי','Account Level':'דירוג לקוח','Rating':'דירוג','Status':'סטטוס','Address':'כתובת','Remarks':'הערות','Category':'קטגוריה','City':'עיר','Lead Time (days)':'זמן אספקה (ימים)',
@@ -180,7 +180,7 @@ const money=[f('discount','Discount','num'),f('taxRate','Tax Rate (%)','num'),f(
 const C={
 customers:{t:'Customers',st:['Active','Inactive'],cols:['code','name','country','contact','email','currency','status'],f:[code,f('name','Name'),f('nameCn','Chinese Name'),f('country','Country / Region'),f('contact','Contact Person'),f('email','Email'),f('phone','Phone'),cur,f('terms','Payment Terms'),f('incoterm','Incoterm','sel',INC),f('credit','Credit Limit','num'),f('level','Account Level','sel',LVL),f('status','Status','st'),f('address','Address','area'),rem],pre:'CUS'},
 suppliers:{t:'Suppliers',st:['Active','Inactive'],cols:['code','name','category','contact','phone','city','leadTime','status'],f:[code,f('name','Name'),f('nameCn','Chinese Name'),f('category','Category','sel',CAT),f('contact','Contact Person'),f('phone','Phone'),f('email','Email'),f('city','City'),f('terms','Payment Terms'),cur,f('leadTime','Lead Time (days)','num'),f('level','Rating','sel',LVL),f('status','Status','st'),f('address','Address','area'),rem],pre:'SUP'},
-products:{t:'Products',st:['Active','Inactive'],cols:['code','nameEn','nameCn','category','unit','price','status'],f:[f('code','SKU'),f('nameEn','Description (EN)'),f('nameCn','Description (CN)'),f('category','Category','sel',CAT),f('barcode','Item Barcode'),f('hs','HS Code'),f('unit','Unit'),f('cost','Cost Price','num'),f('price','Sale Price','num'),cur,f('moq','MOQ','num'),f('pcsCarton','Pcs / Carton','num'),f('nw','N.W. / Carton','num'),f('gw','G.W. / Carton','num'),f('cbm','CBM / Carton','num'),f('status','Status','st'),rem],pre:'SKU'},
+products:{t:'Products',st:['Active','Inactive'],cols:['code','nameEn','nameCn','category','unit','costCny','price','status'],f:[f('code','SKU'),f('nameEn','Description (EN)'),f('nameCn','Description (CN)'),f('category','Category','sel',CAT),f('barcode','Item Barcode'),f('hs','HS Code'),f('unit','Unit'),f('cost','Cost Price (USD)','num'),f('costCny','Cost Price (RMB)','num'),f('price','Sale Price','num'),cur,f('moq','MOQ','num'),f('pcsCarton','Pcs / Carton','num'),f('nw','N.W. / Carton','num'),f('gw','G.W. / Carton','num'),f('cbm','CBM / Carton','num'),f('status','Status','st'),rem],pre:'SKU'},
 quotations:{t:'Quotations',st:['Draft','Sent','Accepted','Rejected','Expired'],items:'price',cols:['code','customer','date','validUntil','_total','status'],f:[code,f('customer','Customer','ref','customers'),f('date','Quote Date','date'),f('validUntil','Valid Until','date'),cur,f('incoterm','Incoterm','sel',INC),f('destination','Destination Port'),f('leadTime','Lead Time (days)','num'),f('salesPerson','Sales Person','sel',TEAM),f('status','Status','st'),...money,rem],title:'QUOTATION'},
 salesOrders:{t:'Sales Orders',st:['Draft','Confirmed','In Production','Partial','Shipped','Completed','Cancelled'],items:'price',cols:['code','customerPo','customer','date','delivery','_total','status'],f:[code,f('customerPo','Customer PO No.'),f('customer','Customer','ref','customers'),f('date','Order Date','date'),f('delivery','Delivery Date','date'),cur,f('incoterm','Incoterm','sel',INC),f('terms','Payment Terms'),f('destination','Destination'),f('pol','Port of Loading','sel',PORTS),f('salesPerson','Sales Person','sel',TEAM),f('payStatus','Payment Status','sel',['Open','Partial','Paid']),f('status','Status','st'),...money,rem],title:'SALES ORDER'},
 purchaseOrders:{t:'Purchase Orders',st:['Draft','Confirmed','Partial','Received','Completed','Cancelled'],items:'price',cols:['code','supplier','date','delivery','_total','status'],f:[code,f('supplier','Supplier','ref','suppliers'),f('date','Order Date','date'),f('delivery','Delivery Date','date'),cur,f('terms','Payment Terms'),f('warehouse','Warehouse','sel',WH),f('buyer','Buyer','sel',TEAM),f('status','Status','st'),...money,rem],title:'PURCHASE ORDER'},
@@ -209,6 +209,7 @@ function cell(col,k,r){const d=C[col];
   const fd=d.f.find(x=>x.k===k);
   if(fd.t==='st')return badge(r[k]);
   if(fd.t==='ref')return esc(refLabel(fd.o,r[k]));
+  if(k==='costCny')return r[k]?'<span class="num">CNY <b>'+n2(r[k])+'</b></span>':'-';
   if(k==='amount'||k==='price')return'<span class="num">'+esc(r.currency)+' <b>'+n2(r[k])+'</b></span>';
   return esc(r[k]===''||r[k]==null?'-':r[k])}
 function colLabel(col,k){return{_total:'Grand Total',_cartons:'Cartons',_gw:'G.W. (kg)',_cbm:'CBM',_avail:'Available'}[k]||C[col].f.find(x=>x.k===k).l}
@@ -315,16 +316,30 @@ function editRec(col,r){
     if(d.items)o.items=items;
     if(!o.code){toast(M('Code is required','חסר קוד'));return}
     if(data[col].some(z=>z.code===o.code&&z._id!==r._id)){toast(M('This code already exists','הקוד הזה כבר קיים'));return}
-    try{await db.doc(col+'/'+(isNew?newId():r._id)).set(o);close_();toast(M('Saved','נשמר'))}catch(e){fail(e)}
+    try{let added=0;
+      if(d.items==='price'){const po=col==='purchaseOrders';
+        for(const it of items){const sku=String(it.sku||'').trim();if(!sku)continue;const pr=+it.price||0,p=data.products.find(x=>x.code===sku);
+          if(!p){const[en,cn]=String(it.desc||'').split(/\s+\/\s+/),pid=sku.replace(/[^\w-]/g,'_');
+            const rec={code:sku,nameEn:en||sku,nameCn:cn||'',category:'',barcode:it.barcode||'',hs:'',unit:it.unit||'PCS',cost:0,costCny:0,price:0,currency:po?'USD':o.currency,moq:0,pcsCarton:0,nw:0,gw:0,cbm:0,status:'Active',remarks:'Added from '+o.code};
+            if(po){if(o.currency==='CNY')rec.costCny=pr;else rec.cost=pr}else rec.price=pr;
+            await db.doc('products/'+pid).set(rec);data.products.push({...rec,_id:pid});added++}
+          else if(pr>0){const u=clean(p);let ch=false;
+            if(po&&o.currency==='CNY'&&!+p.costCny){u.costCny=pr;ch=true}else if(po&&o.currency!=='CNY'&&!+p.cost){u.cost=pr;ch=true}else if(!po&&!+p.price){u.price=pr;ch=true}
+            if(ch)await db.doc('products/'+p._id).set(u)}}}
+      await db.doc(col+'/'+(isNew?newId():r._id)).set(o);close_();toast(added?M('Saved. '+added+' new item(s) added to Products','נשמר. '+added+' פריטים חדשים נוספו למוצרים'):M('Saved','נשמר'))}catch(e){fail(e)}
   }]]);
   if(d.items){
     const pk=d.items==='pack',ks=pk?[['qty','Qty'],['unit','Unit'],['cartons','Cartons'],['gw','G.W. (kg)'],['nw','N.W. (kg)'],['cbm','CBM']]:[['qty','Qty'],['unit','Unit'],['price','Unit Price']];
     const draw=()=>{$('#modal .items thead').innerHTML='<tr><th>'+L('SKU')+'</th><th>'+L('Description')+'</th>'+ks.map(k=>'<th>'+L(k[1])+'</th>').join('')+'<th></th></tr>';
-      $('#itb').innerHTML=items.map((it,n)=>'<tr data-n="'+n+'"><td><select data-k="sku" style="max-width:130px"><option value=""></option>'+data.products.map(p=>p.code).sort().map(c=>'<option'+(c===it.sku?' selected':'')+'>'+esc(c)+'</option>').join('')+(it.sku&&!data.products.some(p=>p.code===it.sku)?'<option selected>'+esc(it.sku)+'</option>':'')+'</select></td><td><input data-k="desc" style="min-width:200px" value="'+esc(it.desc)+'"></td>'+ks.map(k=>'<td><input data-k="'+k[0]+'"'+(k[0]==='unit'?'':' type="number" step="any"')+' value="'+esc(it[k[0]])+'"></td>').join('')+'<td><button class="ib" data-rm><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button></td></tr>').join('')};
+      $('#itb').innerHTML=items.map((it,n)=>'<tr data-n="'+n+'"><td><input data-k="sku" list="dl_sku" autocomplete="off" style="width:150px" value="'+esc(it.sku)+'"></td><td><input data-k="desc" style="min-width:200px" value="'+esc(it.desc)+'"></td>'+ks.map(k=>'<td><input data-k="'+k[0]+'"'+(k[0]==='unit'?'':' type="number" step="any"')+' value="'+esc(it[k[0]])+'"></td>').join('')+'<td><button class="ib" data-rm><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button></td></tr>').join('')};
     draw();
+    $('#modal .items').insertAdjacentHTML('beforeend','<datalist id="dl_sku">'+data.products.map(p=>p.code).sort().map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist><p style="color:var(--mut);font-size:12px;margin:8px 0 0">'+M('Pick an existing item number, or type a new one. A new item number is saved to Products when you save.','בחר מספר פריט קיים, או כתוב מספר חדש. מספר חדש נשמר גם במוצרים כשלוחצים Save.')+'</p>');
     $('#addl').onclick=()=>{items.push({sku:'',desc:'',qty:1,unit:'PCS',...(pk?{cartons:0,gw:0,nw:0,cbm:0}:{price:0})});draw()};
     $('#itb').oninput=e=>{const tr=e.target.closest('tr'),it=items[tr.dataset.n],k=e.target.dataset.k;it[k]=e.target.type==='number'?+e.target.value:e.target.value;
-      if(k==='sku'){const p=data.products.find(x=>x.code===it.sku);if(p){it.desc=p.nameEn+' / '+(p.nameCn||'');it.unit=p.unit;it.barcode=p.barcode||'';if(!pk)it.price=col==='purchaseOrders'?Math.round(p.cost*(r.currency==='CNY'?S.rate:1)*100)/100:p.price;draw()}}};
+    };
+    $('#itb').onchange=e=>{if(e.target.dataset.k!=='sku')return;const it=items[e.target.closest('tr').dataset.n];it.sku=e.target.value.trim();
+      const p=data.products.find(x=>x.code===it.sku);if(p){it.desc=p.nameEn+' / '+(p.nameCn||'');it.unit=p.unit;it.barcode=p.barcode||'';
+        if(!pk){const cu=($('#e_currency')||{}).value||r.currency;it.price=col==='purchaseOrders'?(cu==='CNY'?(+p.costCny||Math.round((+p.cost||0)*S.rate*100)/100):(+p.cost||0)):(+p.price||0)}draw()}};
     $('#itb').onclick=e=>{if(e.target.closest('[data-rm]')){items.splice(e.target.closest('tr').dataset.n,1);draw()}};
   }
 }
