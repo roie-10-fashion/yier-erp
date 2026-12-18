@@ -234,7 +234,7 @@ function listPage(){
   if(q){const s=q.toLowerCase();rows=rows.filter(r=>(JSON.stringify(r)+d.f.filter(x=>x.t==='ref').map(x=>refLabel(x.o,r[x.k])).join(' ')).toLowerCase().includes(s))}
   const body=rows.length?'<div class="tw"><table class="t"><thead><tr>'+d.cols.map(k=>'<th>'+L(colLabel(page,k))+'</th>').join('')+'<th>'+L('Actions')+'</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+d.cols.map(k=>'<td>'+cell(page,k,r)+'</td>').join('')+'<td class="a" data-id="'+esc(r._id)+'"><button class="ib" data-act="view" aria-label="View">👁<span hidden data-he="צפייה"></span></button>'+(d.title?'<button class="ib" data-act="doc" aria-label="Download document">⬇<span hidden data-he="'+HE['Download document']+'"></span></button>':'')+(canWrite?'<button class="ib" data-act="edit" aria-label="Edit">✏️<span hidden data-he="עריכה"></span></button><button class="ib" data-act="del" aria-label="Delete">🗑<span hidden data-he="מחיקה"></span></button>':'')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">'+L('No records yet')+'</div>';
   if(had&&$('#lbody')){$('#lbody').innerHTML=body;return}
-  m.innerHTML='<div class="ph"><div><h1>'+L(d.t)+'</h1><p>'+data[page].length+' '+L('records')+'</p></div><div class="row"><button class="btn" data-act="csv">'+L('Export CSV')+'</button>'+(page==='purchaseOrders'&&canWrite&&ai?'<button class="btn" data-act="1688">'+L('Import from 1688')+'</button>':'')+(canWrite?'<button class="btn p" data-act="new">+ '+L('New')+'</button>':'')+'</div></div><div class="card" style="padding:0"><div class="bar"><input id="q" placeholder="'+esc(tx('Search...'))+'" value="'+esc(q)+'"><select id="fs"><option value="">'+esc(tx('All statuses'))+'</option>'+d.st.map(s=>'<option value="'+s+'"'+(s===fs?' selected':'')+'>'+esc(tx(s))+'</option>').join('')+'</select></div><div id="lbody">'+body+'</div></div>';
+  m.innerHTML='<div class="ph"><div><h1>'+L(d.t)+'</h1><p>'+data[page].length+' '+L('records')+'</p></div><div class="row"><button class="btn" data-act="csv">'+L('Export CSV')+'</button>'+(canWrite&&['customers','suppliers','products'].includes(page)?'<label class="btn">'+L('Import CSV')+'<input type="file" id="csvin" accept=".csv" hidden></label>':'')+(page==='purchaseOrders'&&canWrite&&ai?'<button class="btn" data-act="1688">'+L('Import from 1688')+'</button>':'')+(canWrite?'<button class="btn p" data-act="new">+ '+L('New')+'</button>':'')+'</div></div><div class="card" style="padding:0"><div class="bar"><input id="q" placeholder="'+esc(tx('Search...'))+'" value="'+esc(q)+'"><select id="fs"><option value="">'+esc(tx('All statuses'))+'</option>'+d.st.map(s=>'<option value="'+s+'"'+(s===fs?' selected':'')+'>'+esc(tx(s))+'</option>').join('')+'</select></div><div id="lbody">'+body+'</div></div>';
 }
 function toUSD(v,c){return c==='CNY'?v/(S.rate||7.15):v}
 function dash(){
@@ -262,7 +262,7 @@ function usersPage(){
 const SETF=[f('nameEn','Company Name (EN)'),f('nameCn','Company Name (CN)'),f('addressEn','Address (EN)','area'),f('addressCn','Address (CN)','area'),f('phone','Phone'),f('email','Email'),f('taxId','Tax ID'),f('bank','Bank Details','area')];
 function settingsPage(){
   const dis=isAdmin?'':' disabled',inp=x=>'<label class="'+(x.t==='area'?'w':'')+'">'+L(x.l)+(x.t==='area'?'<textarea rows="'+(x.k==='bank'?4:2)+'" id="s_'+x.k+'"'+dis+'>'+esc(S[x.k])+'</textarea>':'<input id="s_'+x.k+'" value="'+esc(S[x.k])+'"'+dis+'>')+'</label>';
-  return'<div class="ph"><div><h1>'+L('Settings')+'</h1></div>'+(isAdmin?'<button class="btn p" data-act="savesettings">'+L('Save settings')+'</button>':'')+'</div><div id="setform"><div class="card" style="margin-bottom:14px"><h3>'+L('Company Profile (used on documents)')+'</h3><div class="f">'+SETF.map(inp).join('')+'</div></div><div class="card" style="margin-bottom:14px"><h3>'+L('Business Defaults')+'</h3><div class="f"><label>'+L('Currency')+'<select id="s_currency"'+dis+'>'+CUR.map(c=>'<option'+(c===S.currency?' selected':'')+'>'+c+'</option>').join('')+'</select></label><label>'+L('USD → CNY rate')+'<input id="s_rate" type="number" step="any" value="'+esc(S.rate)+'"'+dis+'></label></div><h3 style="margin-top:20px">'+L('Document number prefixes')+'</h3><div class="f">'+Object.keys(C).filter(k=>!C[k].pre).map(k=>'<label>'+L(C[k].t)+'<input id="s_pre_'+k+'" value="'+esc(prefix(k))+'"'+dis+'></label>').join('')+'</div></div></div>'+(isAdmin?'<div class="card"><h3>'+L('Data Management')+'</h3><div class="row">'+(dl?'<button class="btn" data-act="backup">'+L('Download full backup')+'</button>':'')+'<label class="btn">'+L('Restore from backup')+'<input type="file" id="restore" accept=".json" hidden></label><button class="btn d" data-act="clear">'+L('Clear all business data')+'</button></div></div>':'');
+  return'<div class="ph"><div><h1>'+L('Settings')+'</h1></div>'+(isAdmin?'<button class="btn p" data-act="savesettings">'+L('Save settings')+'</button>':'')+'</div><div id="setform"><div class="card" style="margin-bottom:14px"><h3>'+L('Company Profile (used on documents)')+'</h3><div class="f">'+SETF.map(inp).join('')+'</div></div><div class="card" style="margin-bottom:14px"><h3>'+L('Business Defaults')+'</h3><div class="f"><label>'+L('Currency')+'<select id="s_currency"'+dis+'>'+CUR.map(c=>'<option'+(c===S.currency?' selected':'')+'>'+c+'</option>').join('')+'</select></label><label>'+L('USD → CNY rate')+'<input id="s_rate" type="number" step="any" value="'+esc(S.rate)+'"'+dis+'></label></div><h3 style="margin-top:20px">'+L('Document number prefixes')+'</h3><div class="f">'+Object.keys(C).filter(k=>!C[k].pre).map(k=>'<label>'+L(C[k].t)+'<input id="s_pre_'+k+'" value="'+esc(prefix(k))+'"'+dis+'></label>').join('')+'</div></div></div>'+(isAdmin?'<div class="card"><h3>'+L('Data Management')+'</h3><div class="row">'+(dl?'<button class="btn" data-act="backup">'+L('Download full backup')+'</button>':'')+'<label class="btn">'+L('Import data')+'<input type="file" id="restore" accept=".json" hidden></label><button class="btn d" data-act="clear">'+L('Clear all business data')+'</button></div></div>':'');
 }
 const PRE={quotations:'QT',salesOrders:'SO',purchaseOrders:'PO',invoices:'PI',packingLists:'PL',shipments:'SHP',receivables:'AR',payables:'AP'};
 function prefix(k){return C[k].pre||S['pre_'+k]||PRE[k]}
@@ -334,6 +334,28 @@ async function putAll(D){
   for(const col of Object.keys(C))for(const r of (D[col]||[])){const id=String(r.code).replace(/[^\w-]/g,'_');await db.doc(col+'/'+id).set(clean(r))}
   const s=(D.settings||[])[0];if(s)await db.doc('settings/main').set(clean(s));
 }
+async function addAll(D){let n=0,k=0;
+  for(const col of Object.keys(C))for(const r of (D[col]||[])){const code=String(r.code||'');if(!code||data[col].some(x=>x.code===code)){k++;continue}
+    await db.doc(col+'/'+code.replace(/[^\w-]/g,'_')).set(clean(r));data[col].push({...r,_id:code});n++}
+  soon();return[n,k]}
+function parseCSV(t){t=t.replace(/^\ufeff/,'');const rows=[];let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';rows.push(r);r=[]}else c+=ch}
+  if(c!==''||r.length){r.push(c);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
+async function addCSV(col,text){const d=C[col],rows=parseCSV(text);if(rows.length<2)throw new Error('empty');
+  const hd=rows[0].map(h=>h.trim().toLowerCase()),idx=d.f.map(x=>hd.indexOf(x.l.toLowerCase())<0?hd.indexOf(x.k.toLowerCase()):hd.indexOf(x.l.toLowerCase()));
+  if(!idx.some(i=>i>=0))throw new Error('no matching columns');
+  let n=0,k=0;
+  for(const row of rows.slice(1)){const o={};
+    d.f.forEach((x,j)=>{let v=idx[j]>=0?(row[idx[j]]||'').trim():'';if(x.t==='num')v=v===''?0:(+v.replace(/,/g,'')||0);o[x.k]=v});
+    d.f.forEach(x=>{if(x.t==='st'&&!o[x.k])o[x.k]='Active';if(x.k==='currency'&&!o[x.k])o[x.k]=col==='suppliers'?'CNY':'USD'});
+    const nm=String(o.name||'').trim().toLowerCase();
+    if(!nm||data[col].some(x=>String(x.name||'').trim().toLowerCase()===nm)){k++;continue}
+    if(!o.code||data[col].some(x=>x.code===o.code))o.code=nextCode(col);
+    await db.doc(col+'/'+o.code.replace(/[^\w-]/g,'_')).set(o);data[col].push({...o,_id:o.code});n++}
+  soon();return[n,k]}
 async function wipe(){for(const col of Object.keys(C))for(const r of data[col].slice())await db.doc(col+'/'+r._id).delete()}
 function person(p){
   dialog(L('Add person'),'<div class="f"><label class="w">'+L('Name')+'<input id="p_name" value="'+esc(p&&p.name)+'"></label><label class="w">'+L('Email')+'<input id="p_email" value="'+esc(p&&p.email)+'"></label><label class="w">'+L('Job')+'<input id="p_job" value="'+esc(p&&p.job)+'"></label><label class="w">'+L('Role')+'<select id="p_role">'+['System Admin','Editor','Viewer'].map(x=>'<option value="'+x+'"'+(p&&p.role===x?' selected':'')+'>'+esc(tx(x))+'</option>').join('')+'</select></label></div>',
@@ -378,7 +400,9 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;listPage()}});
 document.addEventListener('change',e=>{if(e.target.id==='fs'){fs=e.target.value;e.target.blur();listPage()}
-  if(e.target.id==='restore'&&e.target.files[0]){const file=e.target.files[0];e.target.value='';confirmBox(M('Restore records from '+file.name+'? Records with the same code will be replaced.','לשחזר רשומות מהקובץ '+file.name+'? רשומות עם אותו קוד יוחלפו.'),'Restore from backup',async()=>{try{const D=JSON.parse(await file.text());await wipe();await putAll(D);toast(M('Restored','שוחזר'))}catch(x){fail(x)}})}});
+  if(e.target.id==='restore'&&e.target.files[0]){const file=e.target.files[0];e.target.value='';confirmBox(M('Add the records from '+file.name+'? Nothing is deleted or changed. Records whose code already exists are skipped.','להוסיף את הרשומות מהקובץ '+file.name+'? שום דבר לא נמחק ולא משתנה. רשומות שהקוד שלהן כבר קיים ידולגו.'),'Import data',async()=>{try{toast(M('Importing…','מייבא…'));const[n,k]=await addAll(JSON.parse(await file.text()));toast(M('Added '+n+', skipped '+k,'נוספו '+n+', דולגו '+k))}catch(x){fail(x)}})}
+  if(e.target.id==='csvin'&&e.target.files[0]){const file=e.target.files[0],col=page;e.target.value='';confirmBox(M('Add the rows from '+file.name+' to this list? Nothing is deleted or changed. Rows whose name already exists are skipped.','להוסיף את השורות מהקובץ '+file.name+' לרשימה הזו? שום דבר לא נמחק ולא משתנה. שורות ששמן כבר קיים ידולגו.'),'Import CSV',async()=>{try{toast(M('Importing…','מייבא…'));const[n,k]=await addCSV(col,await file.text());toast(M('Added '+n+', skipped '+k,'נוספו '+n+', דולגו '+k))}catch(x){fail(x)}})}
+});
 try{const t=localStorage.getItem('erp-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 
 const linkType=new URLSearchParams(location.hash.slice(1)).get('type'),linkErr=new URLSearchParams(location.hash.slice(1)).get('error_description');
