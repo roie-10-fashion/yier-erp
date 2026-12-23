@@ -227,7 +227,7 @@ inventory:{t:'Inventory',st:['Normal','Low Stock','Out of Stock'],cols:['code','
 const NAV=[[null,['dashboard']],['Master Data',['customers','suppliers','products']],['Sales',['quotations','salesOrders']],['Purchasing',['purchaseOrders']],['Docs & Logistics',['invoices','packingLists','shipments']],['Finance',['receivables','payables','inventory']],['Team & System',['users','settings']]];
 const title=k=>k==='dashboard'?'Dashboard':k==='users'?'Users':k==='settings'?'Settings':C[k].t;
 const DEF={nameEn:'Yiwu Yier Trading Co.,Ltd',currency:'USD',rate:7.15};
-let db,dl,ai,user,me=null,isAdmin=false,canWrite=false,data={},loaded={},S={...DEF},team=[],page='dashboard',q='',fs='';
+let db,dl,ai,user,me=null,isAdmin=false,canWrite=false,data={},loaded={},S={...DEF},team=[],page='dashboard',q='',fs='',fcat='';
 for(const k in C)data[k]=[];
 
 const n2=v=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -266,10 +266,11 @@ function listPage(){
   const d=C[page],m=$('#main'),had=document.activeElement&&document.activeElement.id==='q';
   let rows=data[page].slice().sort((a,b)=>String(a.code).localeCompare(String(b.code)));
   if(fs)rows=rows.filter(r=>r.status===fs);
+  if(fcat&&d.cols.includes('category'))rows=rows.filter(r=>(r.category||'')===fcat);
   if(q){const s=q.toLowerCase();rows=rows.filter(r=>(JSON.stringify(r)+d.f.filter(x=>x.t==='ref').map(x=>refLabel(x.o,r[x.k])).join(' ')).toLowerCase().includes(s))}
   const body=rows.length?'<div class="tw"><table class="t"><thead><tr>'+d.cols.map(k=>'<th>'+L(colLabel(page,k))+'</th>').join('')+'<th>'+L('Actions')+'</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+d.cols.map(k=>'<td>'+cell(page,k,r)+'</td>').join('')+'<td class="a" data-id="'+esc(r._id)+'"><button class="ib" data-act="view" aria-label="View"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span hidden data-he="צפייה"></span></button>'+(d.title?'<button class="ib" data-act="print" aria-label="Print"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg><span hidden data-he="הדפסה"></span></button>':'')+(canWrite?'<button class="ib" data-act="edit" aria-label="Edit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5l4 4L8 20H4v-4z"/><path d="M13 21h8"/></svg><span hidden data-he="עריכה"></span></button><button class="ib" data-act="del" aria-label="Delete"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg><span hidden data-he="מחיקה"></span></button>':'')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">'+L('No records yet')+'</div>';
   if(had&&$('#lbody')){$('#lbody').innerHTML=body;return}
-  m.innerHTML='<div class="ph"><div><h1>'+L(d.t)+'</h1><p>'+data[page].length+' '+L('records')+'</p></div><div class="row"><button class="btn" data-act="csv">'+L('Export CSV')+'</button>'+(canWrite&&['customers','suppliers','products'].includes(page)?'<label class="btn">'+L('Import CSV')+'<input type="file" id="csvin" accept=".csv" hidden></label>':'')+(page==='purchaseOrders'&&canWrite&&ai?'<button class="btn" data-act="1688">'+L('Import from 1688')+'</button>':'')+(canWrite?'<button class="btn p" data-act="new">+ '+L('New')+'</button>':'')+'</div></div><div class="card" style="padding:0"><div class="bar"><input id="q" placeholder="'+esc(tx('Search...'))+'" value="'+esc(q)+'"><select id="fs"><option value="">'+esc(tx('All statuses'))+'</option>'+d.st.map(s=>'<option value="'+s+'"'+(s===fs?' selected':'')+'>'+esc(tx(s))+'</option>').join('')+'</select></div><div id="lbody">'+body+'</div></div>';
+  m.innerHTML='<div class="ph"><div><h1>'+L(d.t)+'</h1><p>'+data[page].length+' '+L('records')+'</p></div><div class="row"><button class="btn" data-act="csv">'+L('Export CSV')+'</button>'+(canWrite&&['customers','suppliers','products'].includes(page)?'<label class="btn">'+L('Import CSV')+'<input type="file" id="csvin" accept=".csv" hidden></label>':'')+(page==='purchaseOrders'&&canWrite&&ai?'<button class="btn" data-act="1688">'+L('Import from 1688')+'</button>':'')+(canWrite?'<button class="btn p" data-act="new">+ '+L('New')+'</button>':'')+'</div></div><div class="card" style="padding:0"><div class="bar"><input id="q" placeholder="'+esc(tx('Search...'))+'" value="'+esc(q)+'"><select id="fs"><option value="">'+esc(tx('All statuses'))+'</option>'+d.st.map(s=>'<option value="'+s+'"'+(s===fs?' selected':'')+'>'+esc(tx(s))+'</option>').join('')+'</select>'+(d.cols.includes('category')?'<select id="fc"><option value="">'+esc(M('All categories','כל הקטגוריות'))+'</option>'+[...new Set(data[page].map(r=>r.category).filter(Boolean))].sort().map(c=>'<option value="'+esc(c)+'"'+(c===fcat?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select>':'')+'</div><div id="lbody">'+body+'</div></div>';
 }
 function toUSD(v,c){if(!c||c==='USD')return v;if(c==='CNY')return v/(S.rate||7.15);const r=+S['rate_'+c];return r?v/r:v}
 function dash(){
@@ -461,7 +462,7 @@ function import1688(){
 }
 document.addEventListener('paste',e=>{const x=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(x&&$('#shot'))window._paste(x)});
 
-const go=k=>{page=k;q='';fs='';$('#side').classList.remove('open');document.activeElement&&document.activeElement.blur&&document.activeElement.blur();render();scrollTo(0,0)};
+const go=k=>{page=k;q='';fs='';fcat='';$('#side').classList.remove('open');document.activeElement&&document.activeElement.blur&&document.activeElement.blur();render();scrollTo(0,0)};
 document.addEventListener('click',async e=>{
   const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
   const qk=e.target.closest('[data-quick]');if(qk){editRec(qk.dataset.quick,null);return}
@@ -494,7 +495,8 @@ document.addEventListener('click',async e=>{
   else if(act==='clear')confirmBox(M('This deletes every customer, order, invoice and other record. Download a backup first. It cannot be undone.','זה מוחק את כל הלקוחות, ההזמנות, החשבוניות וכל שאר הרשומות. כדאי להוריד גיבוי קודם. אי אפשר לבטל.'),'Clear all business data',async()=>{try{await wipe();toast(M('Cleared','נמחק'))}catch(x){fail(x)}});
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;listPage()}});
-document.addEventListener('change',e=>{if(e.target.id==='fs'){fs=e.target.value;e.target.blur();listPage()}
+document.addEventListener('change',e=>{if(e.target.id==='fc'){fcat=e.target.value;e.target.blur();listPage();return}
+  if(e.target.id==='fs'){fs=e.target.value;e.target.blur();listPage()}
   if(/^restore2?$/.test(e.target.id)&&e.target.files[0]){const file=e.target.files[0];e.target.value='';confirmBox(M('Add the records from '+file.name+'? Nothing is deleted or changed. Records whose code already exists are skipped.','להוסיף את הרשומות מהקובץ '+file.name+'? שום דבר לא נמחק ולא משתנה. רשומות שהקוד שלהן כבר קיים ידולגו.'),'Import data',async()=>{try{toast(M('Importing…','מייבא…'));const[n,k]=await addAll(JSON.parse(await file.text()));toast(M('Added '+n+', skipped '+k,'נוספו '+n+', דולגו '+k))}catch(x){fail(x)}})}
   if(e.target.id==='csvin'&&e.target.files[0]){const file=e.target.files[0],col=page;e.target.value='';confirmBox(M('Add the rows from '+file.name+' to this list? Nothing is deleted or changed. Rows whose name already exists are skipped.','להוסיף את השורות מהקובץ '+file.name+' לרשימה הזו? שום דבר לא נמחק ולא משתנה. שורות ששמן כבר קיים ידולגו.'),'Import CSV',async()=>{try{toast(M('Importing…','מייבא…'));const[n,k]=await addCSV(col,await file.text());toast(M('Added '+n+', skipped '+k,'נוספו '+n+', דולגו '+k))}catch(x){fail(x)}})}
 });
