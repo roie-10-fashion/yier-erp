@@ -425,7 +425,7 @@ function docHTML(col,r,lg,sg){
   const z=lg==='zh',T=s=>z&&ZH[s]?ZH[s]:s,d=C[col],pk=d.items==='pack',t=totals(r);
   const party=col==='purchaseOrders'?data.suppliers.find(x=>x.code===r.supplier):data.customers.find(x=>x.code===r.customer);
   const title=col==='invoices'?String(r.docType||d.title).toUpperCase():d.title;
-  const fd=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');if(!m)return v;return z?v:new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+  const fd=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');if(!m)return v;return v};
   const nm=z&&S.nameCn?S.nameCn:S.nameEn,ad=z&&S.addressCn?S.addressCn:S.addressEn;
   const ini=String(S.nameEn||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
   const info=[['Document No.',r.code]].concat((DOCF[col]||[]).map(([k,l])=>[l,/date|delivery|due|validUntil/i.test(k)?fd(r[k]):r[k]])).filter(x=>x[1]!==''&&x[1]!=null&&x[1]!==0);
