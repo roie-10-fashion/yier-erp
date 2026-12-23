@@ -127,6 +127,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
 .items{margin-top:18px}.items h4{margin:0 0 8px}
 .items td{padding:5px}.items input{width:100%;min-width:70px;padding:6px}
 .tot{margin-top:12px;text-align:end;font-size:15px}
+.btn.nx{background:#c8202f;color:#fff;border-color:#c8202f;font-weight:600}.btn.nx:hover{background:#a8161f}
 #tip{position:fixed;z-index:99;background:#101d35;color:#fff;border-radius:8px;padding:6px 11px;font-size:13px;pointer-events:none;display:none;direction:rtl;box-shadow:0 4px 14px #0004;max-width:280px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#101d35;color:#fff;border-radius:10px;padding:10px 16px;z-index:100;display:none;max-width:92vw}
 .steps{display:grid;gap:10px}.steps div{display:flex;gap:12px;align-items:flex-start}
@@ -354,11 +355,11 @@ function nextBtns(col,r,b){
   if(!canWrite)return;
   const cp=()=>(r.items||[]).map(i=>({...i})),base=()=>({freight:r.freight||0,discount:r.discount||0,taxRate:r.taxRate||0});
   const go=(c,o)=>{close_();editRec(c,{code:nextCode(c),status:C[c].st[0],date:isoToday(),...o})};
-  if(col==='quotations')b.push(['Create Sales Order','',()=>go('salesOrders',{customer:r.customer,currency:r.currency,incoterm:r.incoterm,destination:r.destination,salesPerson:r.salesPerson,payStatus:'Open',items:cp(),...base(),remarks:'From '+r.code+(r.remarks?'. '+r.remarks:'')})]);
-  if(col==='salesOrders'){b.push(['Create PI','',()=>go('invoices',{docType:'Proforma Invoice',customer:r.customer,salesOrder:r.code,currency:r.currency,incoterm:r.incoterm,pol:r.pol,pod:r.destination,terms:r.terms,items:cp(),...base()})]);b.push(['Create Purchase Order','',()=>poDialog(r)])}
-  if(col==='invoices'){b.push(['Create Packing List','',()=>go('packingLists',{invoice:r.code,customer:r.customer,pol:r.pol,pod:r.pod,items:packItems(r)})]);
-    if(r.docType!=='Commercial Invoice')b.push(['Create Commercial Invoice','',()=>go('invoices',{docType:'Commercial Invoice',customer:r.customer,salesOrder:r.salesOrder,currency:r.currency,incoterm:r.incoterm,pol:r.pol,pod:r.pod,terms:r.terms,bank:r.bank,items:cp(),...base()})])}
-  if(col==='packingLists')b.push(['Create Shipment','',()=>{const inv=data.invoices.find(x=>x.code===r.invoice)||{},s=k=>(r.items||[]).reduce((a,i)=>a+(+i[k]||0),0);go('shipments',{customer:r.customer,salesOrder:inv.salesOrder,invoice:r.invoice,pol:r.pol,pod:r.pod,incoterm:inv.incoterm,cartons:s('cartons')||'',gw:+s('gw').toFixed(2)||'',cbm:+s('cbm').toFixed(3)||''})}])}
+  if(col==='quotations')b.push(['Create Sales Order','nx',()=>go('salesOrders',{customer:r.customer,currency:r.currency,incoterm:r.incoterm,destination:r.destination,salesPerson:r.salesPerson,payStatus:'Open',items:cp(),...base(),remarks:'From '+r.code+(r.remarks?'. '+r.remarks:'')})]);
+  if(col==='salesOrders'){b.push(['Create PI','nx',()=>go('invoices',{docType:'Proforma Invoice',customer:r.customer,salesOrder:r.code,currency:r.currency,incoterm:r.incoterm,pol:r.pol,pod:r.destination,terms:r.terms,items:cp(),...base()})]);b.push(['Create Purchase Order','nx',()=>poDialog(r)])}
+  if(col==='invoices'){b.push(['Create Packing List','nx',()=>go('packingLists',{invoice:r.code,customer:r.customer,pol:r.pol,pod:r.pod,items:packItems(r)})]);
+    if(r.docType!=='Commercial Invoice')b.push(['Create Commercial Invoice','nx',()=>go('invoices',{docType:'Commercial Invoice',customer:r.customer,salesOrder:r.salesOrder,currency:r.currency,incoterm:r.incoterm,pol:r.pol,pod:r.pod,terms:r.terms,bank:r.bank,items:cp(),...base()})])}
+  if(col==='packingLists')b.push(['Create Shipment','nx',()=>{const inv=data.invoices.find(x=>x.code===r.invoice)||{},s=k=>(r.items||[]).reduce((a,i)=>a+(+i[k]||0),0);go('shipments',{customer:r.customer,salesOrder:inv.salesOrder,invoice:r.invoice,pol:r.pol,pod:r.pod,incoterm:inv.incoterm,cartons:s('cartons')||'',gw:+s('gw').toFixed(2)||'',cbm:+s('cbm').toFixed(3)||''})}])}
 function viewRec(col,r){
   const d=C[col];let h='<div class="f">'+d.f.map(x=>'<label class="'+(x.t==='area'?'w':'')+'">'+L(x.l)+'<div class="v">'+(x.t==='st'?badge(r[x.k]):esc(x.t==='ref'?refLabel(x.o,r[x.k]):(r[x.k]===''||r[x.k]==null?'-':r[x.k])))+'</div></label>').join('')+'</div>';
   if(d.items){const pk=d.items==='pack',ks=pk?[['sku','SKU'],['desc','Description'],['qty','Qty'],['unit','Unit'],['cartons','Cartons'],['gw','G.W. (kg)'],['nw','N.W. (kg)'],['cbm','CBM']]:[['sku','SKU'],['barcode','Item Barcode'],['desc','Description'],['qty','Qty'],['unit','Unit'],['price','Unit Price'],['_a','Amount']];
