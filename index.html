@@ -135,7 +135,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
 <script src="supabase.js"></script>
 <script>
 let lang='hover';try{lang=localStorage.getItem('erp-lang')||'hover'}catch(e){}
-const HE={'Cost Price (USD)':'מחיר עלות (דולר)','Cost Price (RMB)':'מחיר עלות (RMB)',
+const HE={'Create Sales Order':'צור הזמנת מכירה','Create PI':'צור חשבונית PI','Create Purchase Order':'צור הזמנת רכש','Create Packing List':'צור Packing List','Create Commercial Invoice':'צור Commercial Invoice','Create Shipment':'צור משלוח','Create':'צור','Cost Price (USD)':'מחיר עלות (דולר)','Cost Price (RMB)':'מחיר עלות (RMB)',
 'Dashboard':'דשבורד','Master Data':'נתוני בסיס','Customers':'לקוחות','Suppliers':'ספקים','Products':'מוצרים','Sales':'מכירות','Quotations':'הצעות מחיר','Sales Orders':'הזמנות לקוח','Purchasing':'רכש','Purchase Orders':'הזמנות רכש','Docs & Logistics':'מסמכים ולוגיסטיקה','Invoices / PI':'חשבוניות / פרופורמה','Packing Lists':'רשימות אריזה','Shipments':'משלוחים','Finance':'כספים','Receivables':'חייבים (לקבל)','Payables':'זכאים (לשלם)','Inventory':'מלאי','Team & System':'צוות ומערכת','Users':'משתמשים','Settings':'הגדרות',
 'System Admin':'מנהל מערכת','Editor':'עורך','Viewer':'צופה',
 'Code':'קוד','Name':'שם','Chinese Name':'שם בסינית','Country / Region':'מדינה','Contact Person':'איש קשר','Email':'מייל','Phone':'טלפון','Currency':'מטבע','Payment Terms':'תנאי תשלום','Incoterm':'תנאי משלוח','Credit Limit':'מסגרת אשראי','Account Level':'דירוג לקוח','Rating':'דירוג','Status':'סטטוס','Address':'כתובת','Remarks':'הערות','Category':'קטגוריה','City':'עיר','Lead Time (days)':'זמן אספקה (ימים)',
@@ -156,6 +156,15 @@ const HE={'Cost Price (USD)':'מחיר עלות (דולר)','Cost Price (RMB)':'
 'Everything: data, settings, team list, sharing':'הכול: נתונים, הגדרות, רשימת צוות, שיתוף','Creates, edits and deletes records':'יוצר, עורך ומוחק רשומות','Looks only, cannot change anything':'רק צופה, לא יכול לשנות כלום',
 'You':'אתה'
 };
+const GUIDE=[
+['quotations','Quotation (QT)','הצעת מחיר (QT). הלקוח משנה כמויות ומחירים, ועובדים עד שמגיעים להסכמה.'],
+['salesOrders','Sales Order (SO)','הזמנת מכירה (SO). הלקוח מאשר את ההצעה והיא הופכת להזמנה.'],
+['purchaseOrders','Purchase Order (PO)','הזמנת רכש (PO). ההזמנה למפעל. יוצאת תמיד אחרי אישור ה-SO, בלי קשר למקדמה, ואחת לכל מפעל.'],
+['invoices','Proforma Invoice (PI)','חשבונית PI. נשלחת ללקוח אחרי אישור ה-SO, בדרך כלל כדי לבקש מקדמה.'],
+['packingLists','Packing List','רשימת אריזה. קרטונים, משקלים ונפח, בלי מחירים. מוכנה כשהסחורה נארזה.'],
+['invoices','Commercial Invoice','חשבונית מסחרית. יוצאת עם המשלוח יחד עם ה-Packing List, והמכס צריך אותה.'],
+['shipments','Shipment','משלוח. מעקב אחרי המשלוח עד ליעד.']];
+const TIPS={quotations:GUIDE[0][2],salesOrders:GUIDE[1][2],purchaseOrders:GUIDE[2][2],invoices:GUIDE[3][2]+' '+GUIDE[5][2],packingLists:GUIDE[4][2],shipments:GUIDE[6][2]};
 const tx=s=>lang==='he'?(HE[s]||s):s;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L=s=>'<span'+(lang==='hover'&&HE[s]?' data-he="'+esc(HE[s])+'"':'')+'>'+esc(tx(s))+'</span>';
@@ -168,6 +177,8 @@ document.addEventListener('mouseover',e=>{const t=$('#tip');if(lang!=='hover'){t
   t.style.left=Math.max(6,Math.min(r.left,innerWidth-t.offsetWidth-6))+'px';
   t.style.top=(r.bottom+38>innerHeight?r.top-36:r.bottom+7)+'px'});
 document.addEventListener('scroll',()=>$('#tip').style.display='none',true);
+document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(!el)return;const t=$('#tip');t.textContent=el.dataset.tip;t.style.display='block';const r=el.getBoundingClientRect();
+  const x=document.documentElement.dir==='rtl'?r.left-t.offsetWidth-8:r.right+8;t.style.left=Math.max(6,Math.min(x,innerWidth-t.offsetWidth-6))+'px';t.style.top=Math.max(6,Math.min(r.top,innerHeight-t.offsetHeight-6))+'px'});
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._);t._=setTimeout(()=>t.style.display='none',3500)}
 const M=(en,he)=>lang==='en'?en:he;
 
@@ -251,7 +262,7 @@ function roleName(){return isAdmin?'System Admin':canWrite?'Editor':'Viewer'}
 function render(){
   document.documentElement.dir=lang==='he'?'rtl':'ltr';
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
-  $('#nav').innerHTML=NAV.map(([h,ks])=>(h?'<h4>'+L(h)+'</h4>':'')+ks.map(k=>'<a data-go="'+k+'" class="'+(k===page?'on':'')+'">'+L(title(k))+'</a>').join('')).join('');
+  $('#nav').innerHTML=NAV.map(([h,ks])=>(h?'<h4>'+L(h)+'</h4>':'')+ks.map(k=>'<a data-go="'+k+'"'+(TIPS[k]?' data-tip="'+esc(TIPS[k])+'"':'')+' class="'+(k===page?'on':'')+'">'+L(title(k))+'</a>').join('')).join('');
   $('#crumb').innerHTML=L(title(page));$('#topimp').hidden=!canWrite;$('#topimpt').innerHTML=L('Import data');
   $('#role').innerHTML=(me&&me.name?esc(me.name)+' · ':'')+L(roleName());
   $('#coName').textContent=S.nameEn||DEF.nameEn;
@@ -287,7 +298,8 @@ function dash(){
   const k=(c,l,v,go)=>'<div class="card kpi" style="--c:'+c+'" data-go="'+go+'"><span>'+L(l)+'</span><b class="num">'+v+'</b></div>';
   const cnt={};data.salesOrders.forEach(r=>cnt[r.status]=(cnt[r.status]||0)+1);
   const al=(n,l,go)=>'<div class="alert" data-go="'+go+'"><b>'+n+'</b> '+L(l)+'</div>';
-  return'<div class="ph"><div><h1>'+L('Dashboard')+'</h1><p>'+isoToday()+'</p></div></div><div class="kpis">'+k('#2f63e0','Orders This Month',fmt(month),'salesOrders')+k('#c98207','Outstanding AR',fmt(arSum),'receivables')+k('#6b5bd6','Open Orders',open,'salesOrders')+k('#1597a5','Shipments In Transit',transit,'shipments')+k('#d9484f','Low-stock SKUs',low,'inventory')+'</div><div class="grid2"><div class="card"><h3>'+L('Order Value · Last 6 Months')+'</h3><div class="bars">'+bars.map(b=>'<div><span class="num">'+fmt(b[1])+'</span><i style="height:'+(b[1]/max*75)+'%"></i><span>'+b[0]+'</span></div>').join('')+'</div></div><div class="card"><h3>'+L('Order Status Breakdown')+'</h3>'+Object.entries(cnt).map(([s,n])=>'<div class="st"><span>'+L(s)+'</span><i style="width:'+(n/Math.max(...Object.values(cnt))*100)+'%"></i><span>'+n+'</span></div>').join('')+'</div></div><div class="grid2"><div class="card"><h3>'+L('Recent Sales Orders')+'</h3>'+data.salesOrders.slice().sort((a,b)=>String(b.date).localeCompare(a.date)).slice(0,6).map(r=>'<div class="li" data-go="salesOrders"><div><b>'+esc(r.code)+'</b><small>'+esc(refLabel('customers',r.customer))+' · '+esc(r.date)+'</small></div><div class="row">'+cell('salesOrders','_total',r)+badge(r.status)+'</div></div>').join('')+'</div><div class="card"><h3>'+L('To-do & Alerts')+'</h3>'+al(ar.length,'receivables still open','receivables')+al(open,'orders awaiting shipment','salesOrders')+al(drafts,'documents still in draft','quotations')+al(low,'SKUs below safety stock','inventory')+(canWrite?'<h3 style="margin-top:18px">'+L('Quick Actions')+'</h3><div class="row"><button class="btn" data-quick="salesOrders">'+L('New Sales Order')+'</button><button class="btn" data-quick="quotations">'+L('New Quotation')+'</button><button class="btn" data-quick="invoices">'+L('New Invoice')+'</button>'+(ai?'<button class="btn" data-act="1688">'+L('Import from 1688')+'</button>':'')+'</div>':'')+'</div></div>';
+  const guide='<div class="card" style="margin-bottom:14px"><h3>'+M('How the process works','איך התהליך עובד')+'</h3><div class="steps">'+GUIDE.map((g,i)=>'<div data-go="'+g[0]+'" style="cursor:pointer"><i>'+(i+1)+'</i><span><b>'+esc(g[1])+'</b> · '+esc(g[2])+'</span></div>').join('')+'</div></div>';
+  return'<div class="ph"><div><h1>'+L('Dashboard')+'</h1><p>'+isoToday()+'</p></div></div>'+guide+'<div class="kpis">'+k('#2f63e0','Orders This Month',fmt(month),'salesOrders')+k('#c98207','Outstanding AR',fmt(arSum),'receivables')+k('#6b5bd6','Open Orders',open,'salesOrders')+k('#1597a5','Shipments In Transit',transit,'shipments')+k('#d9484f','Low-stock SKUs',low,'inventory')+'</div><div class="grid2"><div class="card"><h3>'+L('Order Value · Last 6 Months')+'</h3><div class="bars">'+bars.map(b=>'<div><span class="num">'+fmt(b[1])+'</span><i style="height:'+(b[1]/max*75)+'%"></i><span>'+b[0]+'</span></div>').join('')+'</div></div><div class="card"><h3>'+L('Order Status Breakdown')+'</h3>'+Object.entries(cnt).map(([s,n])=>'<div class="st"><span>'+L(s)+'</span><i style="width:'+(n/Math.max(...Object.values(cnt))*100)+'%"></i><span>'+n+'</span></div>').join('')+'</div></div><div class="grid2"><div class="card"><h3>'+L('Recent Sales Orders')+'</h3>'+data.salesOrders.slice().sort((a,b)=>String(b.date).localeCompare(a.date)).slice(0,6).map(r=>'<div class="li" data-go="salesOrders"><div><b>'+esc(r.code)+'</b><small>'+esc(refLabel('customers',r.customer))+' · '+esc(r.date)+'</small></div><div class="row">'+cell('salesOrders','_total',r)+badge(r.status)+'</div></div>').join('')+'</div><div class="card"><h3>'+L('To-do & Alerts')+'</h3>'+al(ar.length,'receivables still open','receivables')+al(open,'orders awaiting shipment','salesOrders')+al(drafts,'documents still in draft','quotations')+al(low,'SKUs below safety stock','inventory')+(canWrite?'<h3 style="margin-top:18px">'+L('Quick Actions')+'</h3><div class="row"><button class="btn" data-quick="salesOrders">'+L('New Sales Order')+'</button><button class="btn" data-quick="quotations">'+L('New Quotation')+'</button><button class="btn" data-quick="invoices">'+L('New Invoice')+'</button>'+(ai?'<button class="btn" data-act="1688">'+L('Import from 1688')+'</button>':'')+'</div>':'')+'</div></div>';
 }
 function usersPage(){
   const r=(n,d)=>'<div class="li" style="cursor:default"><b>'+L(n)+'</b><span>'+L(d)+'</span></div>';
@@ -323,6 +335,25 @@ function dialog(head,body,btns,small){
 function confirmBox(msg,label,fn){dialog(L(label),esc(msg),[['Cancel','',close_],[label,'d',async()=>{close_();await fn()}]],true)}
 function fail(e){console.error(e);toast(M('That did not save. Check your permission or connection and try again.','זה לא נשמר. בדוק את ההרשאה או את החיבור ונסה שוב.'))}
 
+function packItems(inv){return(inv.items||[]).map(i=>{const p=data.products.find(x=>x.code===i.sku)||{};const ct=+p.pcsCarton>0?Math.ceil(i.qty/p.pcsCarton):'';const m=v=>ct&&+v?+(+v*ct).toFixed(3):'';return{sku:i.sku,barcode:i.barcode||p.barcode||'',desc:i.desc,qty:i.qty,unit:i.unit,cartons:ct,gw:m(p.gw),nw:m(p.nw),cbm:m(p.cbm)}})}
+function poDialog(so){
+  const sup=data.suppliers.map(s=>s.code).sort();
+  const body='<div class="f"><label class="w">'+L('Supplier')+'<select id="po_sup"><option value=""></option>'+sup.map(c=>'<option value="'+esc(c)+'">'+esc(refLabel('suppliers',c))+'</option>').join('')+'</select></label></div><div class="items"><h4>'+M('Lines for this supplier','שורות לספק הזה')+'</h4>'+(so.items||[]).map((i,n)=>'<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" class="po_l" data-n="'+n+'" checked> '+esc(i.sku)+' · '+esc(i.desc)+' · '+esc(i.qty)+'</label>').join('')+'</div>';
+  dialog(L('Create Purchase Order'),body,[['Cancel','',close_],['Create','p',()=>{
+    const s=data.suppliers.find(x=>x.code===$('#po_sup').value);if(!s){toast(M('Choose a supplier','בחר ספק'));return}
+    const sel=[...document.querySelectorAll('.po_l:checked')].map(x=>so.items[+x.dataset.n]);if(!sel.length){toast(M('Choose at least one line','בחר לפחות שורה אחת'));return}
+    const cy=s.currency||'CNY';
+    const items=sel.map(i=>{const p=data.products.find(x=>x.code===i.sku)||{};const pr=cy==='CNY'?(+p.costCny||(+p.cost||0)*(+S.rate||0)):(+p.cost||0);return{sku:i.sku,barcode:i.barcode||p.barcode||'',desc:i.desc,qty:i.qty,unit:i.unit,price:+(+pr).toFixed(2)}});
+    close_();editRec('purchaseOrders',{code:nextCode('purchaseOrders'),status:'Draft',date:isoToday(),supplier:s.code,currency:cy,terms:s.terms||'',buyer:so.salesPerson||'',items,freight:0,discount:0,taxRate:0,remarks:'For '+so.code+(so.customerPo?' / customer PO '+so.customerPo:'')})}]])}
+function nextBtns(col,r,b){
+  if(!canWrite)return;
+  const cp=()=>(r.items||[]).map(i=>({...i})),base=()=>({freight:r.freight||0,discount:r.discount||0,taxRate:r.taxRate||0});
+  const go=(c,o)=>{close_();editRec(c,{code:nextCode(c),status:C[c].st[0],date:isoToday(),...o})};
+  if(col==='quotations')b.push(['Create Sales Order','',()=>go('salesOrders',{customer:r.customer,currency:r.currency,incoterm:r.incoterm,destination:r.destination,salesPerson:r.salesPerson,payStatus:'Open',items:cp(),...base(),remarks:'From '+r.code+(r.remarks?'. '+r.remarks:'')})]);
+  if(col==='salesOrders'){b.push(['Create PI','',()=>go('invoices',{docType:'Proforma Invoice',customer:r.customer,salesOrder:r.code,currency:r.currency,incoterm:r.incoterm,pol:r.pol,pod:r.destination,terms:r.terms,items:cp(),...base()})]);b.push(['Create Purchase Order','',()=>poDialog(r)])}
+  if(col==='invoices'){b.push(['Create Packing List','',()=>go('packingLists',{invoice:r.code,customer:r.customer,pol:r.pol,pod:r.pod,items:packItems(r)})]);
+    if(r.docType!=='Commercial Invoice')b.push(['Create Commercial Invoice','',()=>go('invoices',{docType:'Commercial Invoice',customer:r.customer,salesOrder:r.salesOrder,currency:r.currency,incoterm:r.incoterm,pol:r.pol,pod:r.pod,terms:r.terms,bank:r.bank,items:cp(),...base()})])}
+  if(col==='packingLists')b.push(['Create Shipment','',()=>{const inv=data.invoices.find(x=>x.code===r.invoice)||{},s=k=>(r.items||[]).reduce((a,i)=>a+(+i[k]||0),0);go('shipments',{customer:r.customer,salesOrder:inv.salesOrder,invoice:r.invoice,pol:r.pol,pod:r.pod,incoterm:inv.incoterm,cartons:s('cartons')||'',gw:+s('gw').toFixed(2)||'',cbm:+s('cbm').toFixed(3)||''})}])}
 function viewRec(col,r){
   const d=C[col];let h='<div class="f">'+d.f.map(x=>'<label class="'+(x.t==='area'?'w':'')+'">'+L(x.l)+'<div class="v">'+(x.t==='st'?badge(r[x.k]):esc(x.t==='ref'?refLabel(x.o,r[x.k]):(r[x.k]===''||r[x.k]==null?'-':r[x.k])))+'</div></label>').join('')+'</div>';
   if(d.items){const pk=d.items==='pack',ks=pk?[['sku','SKU'],['desc','Description'],['qty','Qty'],['unit','Unit'],['cartons','Cartons'],['gw','G.W. (kg)'],['nw','N.W. (kg)'],['cbm','CBM']]:[['sku','SKU'],['barcode','Item Barcode'],['desc','Description'],['qty','Qty'],['unit','Unit'],['price','Unit Price'],['_a','Amount']];
@@ -330,6 +361,7 @@ function viewRec(col,r){
     if(!pk){const t=totals(r);h+='<div class="tot num">'+L('Subtotal')+': '+esc(r.currency)+' '+n2(t.sub)+' &nbsp; '+L('Tax')+': '+n2(t.tax)+' &nbsp; <b>'+L('Grand Total')+': '+esc(r.currency)+' '+n2(t.total)+'</b></div>'}h+='</div>'}
   const b=[['Close','',close_]];
   if(d.title){b.push(['Print','',()=>{close_();printPrev(col,r)}]);if(dl)b.push(['Download document','',()=>docFile(col,r)])}
+  nextBtns(col,r,b);
   if(canWrite){b.push(['Duplicate','',()=>editRec(col,{...clean(r),code:nextCode(col)})]);b.push(['Edit','p',()=>editRec(col,r)])}
   dialog(esc(r.code),h,b);
 }
